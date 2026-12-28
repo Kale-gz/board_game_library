@@ -24,7 +24,6 @@ coverage/
 linked_*.ds
 unlinked.ds
 unlinked_spec.ds
-pubspec.lock
 
 # Local developer tools and environment settings
 /.tooling/
@@ -57,4 +56,3 @@ app.*.map.json
 
 # The app's dependency lockfile is tracked for reproducible builds.
 !/pubspec.lock
-/pubspec.lock

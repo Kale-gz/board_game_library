@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CollectionStore extends ChangeNotifier {
@@ -9,7 +10,9 @@ class CollectionStore extends ChangeNotifier {
     required Future<String?> Function() read,
     required Future<void> Function(String) write,
     required Future<void> Function(String) backup,
-  }) : _read = read,
+    PlayPhotoStorage? photoStorage,
+  }) : photoStorage = photoStorage ?? MemoryPlayPhotoStorage(),
+       _read = read,
        _write = write,
        _backup = backup;
 
@@ -21,9 +24,11 @@ class CollectionStore extends ChangeNotifier {
       read: () => preferences.getString(key),
       write: (value) => preferences.setString(key, value),
       backup: (value) => preferences.setString(backupKey, value),
+      photoStorage: createPlayPhotoStorage(),
     );
   }
 
+  final PlayPhotoStorage photoStorage;
   final Future<String?> Function() _read;
   final Future<void> Function(String) _write;
   final Future<void> Function(String) _backup;
@@ -85,24 +90,45 @@ class CollectionStore extends ChangeNotifier {
   /// Adds [play], or replaces the saved play with the same [GamePlay.id].
   /// Plays stay sorted newest first; an edit that keeps the date also keeps
   /// its place among the plays of that day.
-  Future<bool> savePlay(GamePlay play) {
-    return _save((data) {
-      final plays = [...data.plays];
-      final index = plays.indexWhere((saved) => saved.id == play.id);
-      if (index != -1 && plays[index].date.isAtSameMomentAs(play.date)) {
-        plays[index] = play;
-      } else {
-        if (index != -1) plays.removeAt(index);
-        _insertByDate(plays, play);
-      }
-      return data.copyWith(plays: plays);
-    });
+  Future<bool> savePlay(
+    GamePlay play, {
+    Map<String, Uint8List> newPhotos = const {},
+  }) {
+    final photosToWrite = Map<String, Uint8List>.of(newPhotos);
+    if (!play.photoIds.toSet().containsAll(photosToWrite.keys)) {
+      return Future.value(false);
+    }
+    return _save(
+      (data) {
+        final plays = [...data.plays];
+        final index = plays.indexWhere((saved) => saved.id == play.id);
+        if (index != -1 && plays[index].date.isAtSameMomentAs(play.date)) {
+          plays[index] = play;
+        } else {
+          if (index != -1) plays.removeAt(index);
+          _insertByDate(plays, play);
+        }
+        return data.copyWith(plays: plays);
+      },
+      newPhotos: photosToWrite,
+      removeUnusedPhotos: true,
+    );
   }
 
   Future<bool> deletePlay(String id) {
     return _save((data) {
       final plays = data.plays.where((play) => play.id != id).toList();
       return data.copyWith(plays: plays);
+    });
+  }
+
+  /// Called after the delete snackbar closes without Undo. Until then the
+  /// photo files stay in place so restoring the play restores its photos too.
+  Future<void> discardUnreferencedPhotos(Iterable<String> ids) {
+    if (ids.isEmpty) return Future.value();
+    return _queue(() async {
+      if (!_loaded || _disposed) return;
+      await _deletePhotoFiles(ids.toSet().difference(_data.photoIds));
     });
   }
 
@@ -175,25 +201,59 @@ class CollectionStore extends ChangeNotifier {
   Future<bool> setAppearance(String appearance) =>
       _save((data) => data.copyWith(appearance: appearance));
 
-  Future<bool> _save(_CollectionData Function(_CollectionData) update) {
+  Future<bool> _save(
+    _CollectionData Function(_CollectionData) update, {
+    Map<String, Uint8List> newPhotos = const {},
+    bool removeUnusedPhotos = false,
+  }) {
     // Calculate each change from the most recent successfully saved snapshot.
     // Any failure resolves to false: a thrown result would break every later
     // save in the chain and leave callers waiting on a disabled control.
-    final result = _pendingWrite.then((_) async {
+    return _queue(() async {
       if (!_loaded || _disposed) return false;
+      final previous = _data;
+      final writtenPhotos = <String>[];
       try {
-        final next = update(_data);
+        final next = update(previous);
+        if (newPhotos.isNotEmpty) {
+          if (newPhotos.keys.any(previous.photoIds.contains)) {
+            throw StateError('A new photo uses an existing photo ID.');
+          }
+          // Photos must be on disk before the collection points to them.
+          for (final entry in newPhotos.entries) {
+            writtenPhotos.add(entry.key);
+            await photoStorage.write(entry.key, entry.value);
+          }
+        }
         await _write(jsonEncode(next.toJson()));
         _data = next;
       } catch (error) {
+        await _deletePhotoFiles(writtenPhotos);
         debugPrint('Could not save the collection: $error');
         return false;
+      }
+      if (removeUnusedPhotos) {
+        await _deletePhotoFiles(previous.photoIds.difference(_data.photoIds));
       }
       if (!_disposed) notifyListeners();
       return true;
     });
-    _pendingWrite = result.then<void>((_) {});
+  }
+
+  Future<T> _queue<T>(Future<T> Function() run) {
+    final result = _pendingWrite.then((_) => run());
+    _pendingWrite = result.then<void>((_) {}, onError: (Object _) {});
     return result;
+  }
+
+  Future<void> _deletePhotoFiles(Iterable<String> ids) async {
+    for (final id in ids) {
+      try {
+        await photoStorage.delete(id);
+      } catch (error) {
+        debugPrint('Could not clean up a play photo: $error');
+      }
+    }
   }
 
   @override
@@ -242,6 +302,8 @@ class _CollectionData {
   final Map<String, Map<String, String>> fields;
   final String language;
   final String appearance;
+
+  Set<String> get photoIds => {for (final play in plays) ...play.photoIds};
 
   _CollectionData copyWith({
     Set<String>? owned,

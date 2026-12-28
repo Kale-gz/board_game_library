@@ -7,6 +7,7 @@ import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 import 'package:my_boardgame_app/widgets/page_content.dart';
 import 'package:my_boardgame_app/widgets/play_menu_button.dart';
+import 'package:my_boardgame_app/widgets/play_recorded_details.dart';
 
 final _gamesById = {for (final game in boardGameCatalogue) game.id: game};
 
@@ -114,14 +115,29 @@ class _PlayLogTile extends StatelessWidget {
     final game = this.game;
     final l10n = AppLocalizations.of(context);
     final date = MaterialLocalizations.of(context).formatMediumDate(play.date);
-    return ListTile(
-      onTap: game == null ? null : () => onGame(game),
-      leading: game == null
-          ? const Icon(Icons.casino_outlined)
-          : SizedBox.square(dimension: 44, child: GameCover(game: game)),
-      title: Text(game?.title ?? l10n.unavailableGame),
-      subtitle: Text(date),
-      trailing: PlayMenuButton(play: play, game: game, store: store),
+    final playerCount = play.playerCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          onTap: game == null ? null : () => onGame(game),
+          leading: game == null
+              ? const Icon(Icons.casino_outlined)
+              : SizedBox.square(dimension: 44, child: GameCover(game: game)),
+          title: Text(game?.title ?? l10n.unavailableGame),
+          subtitle: Text(
+            playerCount == null
+                ? date
+                : '$date · ${l10n.detailPlayerCount(playerCount)}',
+          ),
+          trailing: PlayMenuButton(play: play, game: game, store: store),
+        ),
+        PlayRecordedDetails(
+          play: play,
+          photoStorage: store.photoStorage,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        ),
+      ],
     );
   }
 }

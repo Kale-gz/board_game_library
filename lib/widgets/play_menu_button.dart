@@ -36,10 +36,16 @@ class PlayMenuButton extends StatelessWidget {
     final persist = MediaQuery.accessibleNavigationOf(context);
     final index = store.plays.indexWhere((saved) => saved.id == play.id);
     if (!await store.deletePlay(play.id)) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
+      }
       return;
     }
-    messenger.showSnackBar(
+    if (!messenger.mounted) {
+      await store.discardUnreferencedPhotos(play.photoIds);
+      return;
+    }
+    final snackbar = messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.playDeleted),
         persist: persist,
@@ -47,7 +53,7 @@ class PlayMenuButton extends StatelessWidget {
         action: SnackBarAction(
           label: l10n.undo,
           onPressed: () async {
-            if (!await store.restorePlay(play, index)) {
+            if (!await store.restorePlay(play, index) && messenger.mounted) {
               messenger.showSnackBar(
                 SnackBar(content: Text(l10n.storageError)),
               );
@@ -56,6 +62,9 @@ class PlayMenuButton extends StatelessWidget {
         ),
       ),
     );
+    if (await snackbar.closed != SnackBarClosedReason.action) {
+      await store.discardUnreferencedPhotos(play.photoIds);
+    }
   }
 
   @override

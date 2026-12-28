@@ -17,7 +17,8 @@ To create an installable debug APK, run `flutter build apk --debug`. The APK is 
 ## Using the app
 
 - Browse or search the included catalogue. Open a game and tap **Add to my shelf** to place its box in the library.
-- Tap **Log a play** from any game's page. The date is required. Players, duration, outcome and notes are optional.
+- Tap **Log a play** from any game's page. The date is required. You can also record the number of players, their names and scores, the duration, outcome and notes.
+- Attach photos from your device when logging or editing a play. Tap a saved photo in the game's history or **Plays** tab to see it at a larger size.
 - To fix or remove a play, open the ⋮ menu next to it, on the game's page or in the **Plays** tab. A deleted play can be restored with **Undo**.
 - The detail page shows each game's history, play count, wins, win rate and recorded time. The win rate uses plays with a recorded outcome. Add custom fields for details such as edition, shelf location or purchase price.
 - The **Plays** tab shows your journal across all games. **Settings** lets you change the language and appearance. Automatic language selection uses English when the device language is unsupported.

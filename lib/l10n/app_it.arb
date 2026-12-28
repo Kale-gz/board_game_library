@@ -128,7 +128,7 @@
   "detailPlayHistory": "Cronologia delle partite",
   "detailNoPlays": "Nessuna partita registrata.",
   "detailPlayDate": "Data della partita",
-  "detailPlayersOptional": "Giocatori (facoltativo)",
+  "detailPlayersOptional": "Numero di giocatori (facoltativo)",
   "detailDurationOptional": "Durata in minuti (facoltativa)",
   "detailOutcomeOptional": "Esito (facoltativo)",
   "detailNotesOptional": "Note (facoltative)",
@@ -143,5 +143,56 @@
   "playDelete": "Elimina",
   "playOptions": "Opzioni partita per {game}, {date}",
   "playDeleted": "Partita eliminata",
-  "undo": "Annulla"
+  "undo": "Annulla",
+  "playRecordedScore": "Punteggio {score}",
+  "@playRecordedScore": { "placeholders": { "score": { "type": "String" } } },
+  "playPlayerNumber": "Giocatore {index}",
+  "@playPlayerNumber": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playPlayerDetails": "Dettagli dei giocatori",
+  "playPlayerDetailsHint": "Lascia vuoto il numero di giocatori per usare quello di questo elenco.",
+  "playPlayerNameOptional": "Nome (facoltativo)",
+  "playPlayerScoreOptional": "Punteggio (facoltativo)",
+  "playPlayerScoreInvalid": "Inserisci un numero, come 12, -3 o 2,5.",
+  "playPlayerCountTooSmall": "Il numero di giocatori deve includere tutte le righe di dettagli. Aumentalo o rimuovi una riga.",
+  "playAddPlayerDetails": "Aggiungi dettagli giocatore",
+  "playRemovePlayerDetails": "Rimuovi dettagli del giocatore {index}",
+  "@playRemovePlayerDetails": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playPhotoSection": "Foto",
+  "playPhotoHint": "Tocca una foto per ingrandirla.",
+  "playAddPhotos": "Aggiungi foto",
+  "playPhotosLoading": "Caricamento foto…",
+  "playPhotoPickError": "Impossibile caricare le foto dalla galleria. Riprova.",
+  "playPhotoReadError": "Impossibile aprire questa foto.",
+  "playRecoveredPhotosHint": "Sono disponibili foto di una selezione interrotta. Aggiungile solo se appartengono a questa partita.",
+  "playAddRecoveredPhotos": "Aggiungi foto recuperate",
+  "playPhotoNumber": "Foto {index}",
+  "@playPhotoNumber": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playOpenPhoto": "Apri foto {index}",
+  "@playOpenPhoto": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playRemovePhoto": "Rimuovi foto {index}",
+  "@playRemovePhoto": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playClosePhoto": "Chiudi foto",
+  "playPhotoZoomIn": "Ingrandisci",
+  "playPhotoZoomOut": "Riduci",
+  "playPhotoResetZoom": "Ripristina zoom"
 }

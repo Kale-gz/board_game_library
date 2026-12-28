@@ -6,6 +6,7 @@ import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
 import 'package:my_boardgame_app/widgets/play_menu_button.dart';
+import 'package:my_boardgame_app/widgets/play_recorded_details.dart';
 import 'package:my_boardgame_app/widgets/storage_error_text.dart';
 
 class GameDetailPage extends StatefulWidget {
@@ -486,6 +487,11 @@ class _PlayHistoryCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(play.notes),
             ],
+            PlayRecordedDetails(
+              play: play,
+              photoStorage: store.photoStorage,
+              padding: const EdgeInsets.only(top: 12),
+            ),
           ],
         ),
       ),

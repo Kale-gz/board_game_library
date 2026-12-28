@@ -1,0 +1,72 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
+
+class PlayPhotoPicker {
+  static Future<List<XFile>>? _recoveredSelection;
+
+  /// Android can restart the app while its photo picker is open. Recovered
+  /// images stay separate until the user adds them to an open play.
+  static Future<void> recoverInterruptedSelection() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await (_recoveredSelection ??= _recover());
+  }
+
+  static Future<List<XFile>> _recover() async {
+    try {
+      final result = await ImagePicker().retrieveLostData();
+      return result.files ?? [];
+    } catch (error) {
+      debugPrint('Could not recover the interrupted photo selection: $error');
+      return [];
+    }
+  }
+
+  static Future<bool> hasRecoveredSelection() async {
+    final selection = _recoveredSelection;
+    return selection != null && (await selection).isNotEmpty;
+  }
+
+  static Future<List<Uint8List>> takeRecoveredPhotos() async {
+    final selection = _recoveredSelection;
+    if (selection == null) return [];
+    _recoveredSelection = Future.value(const []);
+    try {
+      return await _readImages(await selection);
+    } catch (_) {
+      _recoveredSelection = selection;
+      rethrow;
+    }
+  }
+
+  static Future<List<Uint8List>> pickPhotos() async {
+    final selection = await ImagePicker().pickMultiImage(
+      maxWidth: 2048,
+      maxHeight: 2048,
+      imageQuality: 85,
+      requestFullMetadata: false,
+    );
+    return _readImages(selection);
+  }
+
+  static Future<List<Uint8List>> _readImages(List<XFile> files) async {
+    return [for (final file in files) await _readImage(file)];
+  }
+
+  static Future<Uint8List> _readImage(XFile file) async {
+    final bytes = await file.readAsBytes();
+    final codec = await ui.instantiateImageCodec(
+      bytes,
+      targetWidth: 1,
+      targetHeight: 1,
+    );
+    try {
+      final frame = await codec.getNextFrame();
+      frame.image.dispose();
+      return bytes;
+    } finally {
+      codec.dispose();
+    }
+  }
+}

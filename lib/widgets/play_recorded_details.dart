@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:my_boardgame_app/l10n/app_localizations.dart';
+import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/services/play_photo_storage.dart';
+import 'package:my_boardgame_app/widgets/play_photo_gallery.dart';
+
+class PlayRecordedDetails extends StatelessWidget {
+  const PlayRecordedDetails({
+    super.key,
+    required this.play,
+    required this.photoStorage,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final GamePlay play;
+  final PlayPhotoStorage photoStorage;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final players = play.participants.indexed
+        .where((entry) => entry.$2.name.isNotEmpty || entry.$2.score != null)
+        .toList();
+    if (players.isEmpty && play.photoIds.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final numbers = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    )..maximumFractionDigits = 20;
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (players.isNotEmpty) ...[
+            Text(l10n.playPlayerDetails, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            for (final (index, player) in players)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        player.name.isEmpty
+                            ? l10n.playPlayerNumber(index + 1)
+                            : player.name,
+                      ),
+                    ),
+                    if (player.score case final score?) ...[
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          l10n.playRecordedScore(numbers.format(score)),
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+          if (play.photoIds.isNotEmpty) ...[
+            if (players.isNotEmpty) const SizedBox(height: 8),
+            Text(l10n.playPhotoSection, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            PlayPhotoGallery(photoIds: play.photoIds, storage: photoStorage),
+          ],
+        ],
+      ),
+    );
+  }
+}

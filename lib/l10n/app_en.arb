@@ -159,7 +159,7 @@
   "detailPlayHistory": "Play history",
   "detailNoPlays": "No plays logged yet.",
   "detailPlayDate": "Date played",
-  "detailPlayersOptional": "Players (optional)",
+  "detailPlayersOptional": "Number of players (optional)",
   "detailDurationOptional": "Duration in minutes (optional)",
   "detailOutcomeOptional": "Outcome (optional)",
   "detailNotesOptional": "Notes (optional)",
@@ -184,5 +184,56 @@
     }
   },
   "playDeleted": "Play deleted",
-  "undo": "Undo"
+  "undo": "Undo",
+  "playRecordedScore": "Score {score}",
+  "@playRecordedScore": { "placeholders": { "score": { "type": "String" } } },
+  "playPlayerNumber": "Player {index}",
+  "@playPlayerNumber": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playPlayerDetails": "Player details",
+  "playPlayerDetailsHint": "Leave the count blank to use the number of players listed here.",
+  "playPlayerNameOptional": "Name (optional)",
+  "playPlayerScoreOptional": "Score (optional)",
+  "playPlayerScoreInvalid": "Enter a number, such as 12, -3 or 2.5.",
+  "playPlayerCountTooSmall": "The player count must include all detail rows. Increase it or remove a row.",
+  "playAddPlayerDetails": "Add player details",
+  "playRemovePlayerDetails": "Remove details for player {index}",
+  "@playRemovePlayerDetails": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playPhotoSection": "Photos",
+  "playPhotoHint": "Tap a photo to enlarge it.",
+  "playAddPhotos": "Add photos",
+  "playPhotosLoading": "Loading photos…",
+  "playPhotoPickError": "Could not load photos from your gallery. Please try again.",
+  "playPhotoReadError": "Could not open this photo.",
+  "playRecoveredPhotosHint": "Photos from an interrupted selection are available. Add them only if they belong to this play.",
+  "playAddRecoveredPhotos": "Add recovered photos",
+  "playPhotoNumber": "Photo {index}",
+  "@playPhotoNumber": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playOpenPhoto": "Open photo {index}",
+  "@playOpenPhoto": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playRemovePhoto": "Remove photo {index}",
+  "@playRemovePhoto": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playClosePhoto": "Close photo",
+  "playPhotoZoomIn": "Zoom in",
+  "playPhotoZoomOut": "Zoom out",
+  "playPhotoResetZoom": "Reset zoom"
 }
