@@ -9,6 +9,50 @@
   "shelfCount": "{count, plural, =0{Nessun gioco in libreria} =1{1 gioco in libreria} other{{count} giochi in libreria}}",
   "emptyShelf": "C’è posto per il tuo primo gioco",
   "emptyShelfBody": "Cerca un gioco che possiedi e aggiungilo alla libreria.",
+  "addGames": "Aggiungi giochi",
+  "shelfSort": "Ordina",
+  "shelfSortTitle": "A–Z",
+  "shelfSortRecent": "Aggiunti di recente",
+  "shelfSortMostPlayed": "Più giocati",
+  "shelfTonight": "Stasera",
+  "shelfTonightTitle": "A cosa giochiamo stasera?",
+  "shelfTonightPlayers": "Giocatori",
+  "shelfTonightTime": "Tempo disponibile",
+  "shelfTonightAnyTime": "Qualsiasi",
+  "shelfTonightUpTo": "fino a {minutes} min",
+  "@shelfTonightUpTo": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "shelfTonightShow": "Mostra giochi",
+  "shelfTonightClear": "Azzera",
+  "shelfFitCount": "{count, plural, =0{Nessun gioco adatto} =1{1 gioco adatto} other{{count} giochi adatti}}",
+  "@shelfFitCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "shelfNothingFits": "Nessuno dei tuoi giochi va bene per stasera.",
+  "shelfPlays": "{count, plural, =1{1 partita} other{{count} partite}}",
+  "@shelfPlays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "shelfDormant": "Non giocato da oltre 6 mesi",
+  "shelfLastPlayed": "Ultima partita: {date}",
+  "@shelfLastPlayed": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "shelfRemoved": "{game} rimosso dalla libreria",
+  "@shelfRemoved": {
+    "placeholders": {
+      "game": { "type": "String" }
+    }
+  },
   "browseCatalogue": "Sfoglia il catalogo",
   "searchGames": "Cerca per titolo",
   "clearSearch": "Cancella la ricerca",
@@ -35,7 +79,7 @@
   "themeColorOcean": "Oceano",
   "themeColorPlum": "Prugna",
   "themeColorSlate": "Ardesia",
-  "localData": "La raccolta e le partite vengono salvate su questo dispositivo.",
+  "localData": "La tua libreria e le partite vengono salvate su questo dispositivo.",
   "loadError": "Impossibile aprire la raccolta salvata.",
   "loadErrorStartFresh": "Inizia con una raccolta vuota",
   "startFreshTitle": "Iniziare con una raccolta vuota?",
@@ -52,10 +96,10 @@
   "detailLogPlay": "Registra una partita",
   "detailSavePlay": "Salva partita",
   "detailLogPlayHint": "È obbligatoria solo la data.",
-  "detailAddToShelf": "Aggiungi alla mia collezione",
-  "detailRemoveFromShelf": "Rimuovi dalla mia collezione",
-  "detailOnShelf": "Nella tua collezione",
-  "detailNotOnShelf": "Fuori dalla tua collezione · Puoi comunque registrare partite",
+  "detailAddToShelf": "Aggiungi alla mia libreria",
+  "detailRemoveFromShelf": "Rimuovi dalla mia libreria",
+  "detailOnShelf": "Nella tua libreria",
+  "detailNotOnShelf": "Non è nella tua libreria · Puoi comunque registrare partite",
   "detailPublished": "Pubblicato nel {year}",
   "@detailPublished": {
     "placeholders": {

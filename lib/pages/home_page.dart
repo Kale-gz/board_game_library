@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
@@ -8,9 +7,8 @@ import 'package:my_boardgame_app/pages/game_detail_page.dart';
 import 'package:my_boardgame_app/pages/play_detail_page.dart';
 import 'package:my_boardgame_app/pages/play_log_page.dart';
 import 'package:my_boardgame_app/pages/settings_page.dart';
+import 'package:my_boardgame_app/pages/shelf_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
-import 'package:my_boardgame_app/widgets/game_shelf.dart';
-import 'package:my_boardgame_app/widgets/page_content.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -104,14 +102,11 @@ class _HomePageState extends State<HomePage> {
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
-          final owned = boardGameCatalogue
-              .where((game) => store.owns(game.id))
-              .toList();
           return IndexedStack(
             index: _destination,
             children: [
-              _ShelfPage(
-                games: owned,
+              ShelfPage(
+                store: store,
                 onBrowse: () => _select(1),
                 onGame: _openGame,
               ),
@@ -146,82 +141,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ShelfPage extends StatelessWidget {
-  const _ShelfPage({
-    required this.games,
-    required this.onBrowse,
-    required this.onGame,
-  });
-
-  final List<BoardGame> games;
-  final VoidCallback onBrowse;
-  final ValueChanged<BoardGame> onGame;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return PageContent(
-      children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.myShelf, style: theme.textTheme.displaySmall),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.shelfCount(games.length),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-            if (games.isNotEmpty)
-              IconButton.filledTonal(
-                tooltip: l10n.browseCatalogue,
-                onPressed: onBrowse,
-                icon: const Icon(Icons.add),
-              ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        GameShelf(games: games, onGame: onGame),
-        if (games.isEmpty) ...[
-          const SizedBox(height: 28),
-          Center(
-            child: Text(
-              l10n.emptyShelf,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: Text(
-              l10n.emptyShelfBody,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Center(
-            child: FilledButton.icon(
-              onPressed: onBrowse,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.browseCatalogue),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

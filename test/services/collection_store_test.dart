@@ -322,6 +322,21 @@ void main() {
     expect(store.plays.map((play) => play.id), [second.id, first.id]);
   });
 
+  test('keeps shelf games in the order they were added', () async {
+    final store = _inMemoryStore();
+    addTearDown(store.dispose);
+    await store.load();
+    for (final id in ['catan', 'azul', 'codenames']) {
+      await store.toggleOwned(id);
+    }
+    expect(store.ownedIds, ['catan', 'azul', 'codenames']);
+
+    await store.toggleOwned('azul');
+    expect(store.ownedIds, ['catan', 'codenames']);
+    expect(await store.restoreOwned('azul', 1), isTrue);
+    expect(store.ownedIds, ['catan', 'azul', 'codenames']);
+  });
+
   test('remembers the chosen main colour', () async {
     String? saved;
     CollectionStore open() => CollectionStore(

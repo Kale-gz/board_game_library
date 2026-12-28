@@ -1,14 +1,43 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 
 class GameShelf extends StatelessWidget {
-  const GameShelf({super.key, required this.games, required this.onGame});
+  const GameShelf({
+    super.key,
+    required this.games,
+    required this.onGame,
+    this.onGameMenu,
+    this.playCounts = const {},
+    this.dormant = const {},
+  });
 
   final List<BoardGame> games;
   final ValueChanged<BoardGame> onGame;
+
+  /// Opens more actions for a game, on long press.
+  final ValueChanged<BoardGame>? onGameMenu;
+
+  /// Logged plays per game ID, shown under each title.
+  final Map<String, int> playCounts;
+
+  /// IDs of games not played for months, which look faded.
+  final Set<String> dormant;
+
+  Widget _box(BoardGame game, Color textColor) {
+    final onGameMenu = this.onGameMenu;
+    return _ShelfGame(
+      game: game,
+      color: textColor,
+      plays: playCounts[game.id] ?? 0,
+      dormant: dormant.contains(game.id),
+      onGame: onGame,
+      onLongPress: onGameMenu == null ? null : () => onGameMenu(game),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,12 +116,9 @@ class GameShelf extends StatelessWidget {
                                         Expanded(
                                           child:
                                               row * columns + col < games.length
-                                              ? _ShelfGame(
-                                                  game:
-                                                      games[row * columns +
-                                                          col],
-                                                  color: textColor,
-                                                  onGame: onGame,
+                                              ? _box(
+                                                  games[row * columns + col],
+                                                  textColor,
                                                 )
                                               : const SizedBox.shrink(),
                                         ),
@@ -131,12 +157,18 @@ class _ShelfGame extends StatelessWidget {
   const _ShelfGame({
     required this.game,
     required this.color,
+    required this.plays,
+    required this.dormant,
     required this.onGame,
+    required this.onLongPress,
   });
 
   final BoardGame game;
   final Color color;
+  final int plays;
+  final bool dormant;
   final ValueChanged<BoardGame> onGame;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +177,7 @@ class _ShelfGame extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: () => onGame(game),
+        onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: Column(
@@ -180,11 +213,20 @@ class _ShelfGame extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: AspectRatio(
                             aspectRatio: 5 / 7,
-                            child: ExcludeSemantics(
-                              child: GameCover(game: game),
+                            child: Opacity(
+                              opacity: dormant ? .45 : 1,
+                              child: ExcludeSemantics(
+                                child: GameCover(game: game),
+                              ),
                             ),
                           ),
                         ),
+                        if (dormant)
+                          const Positioned(
+                            top: 0,
+                            right: 0,
+                            child: _DormantBadge(),
+                          ),
                       ],
                     ),
                   ),
@@ -201,8 +243,43 @@ class _ShelfGame extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              if (plays > 0)
+                Text(
+                  AppLocalizations.of(context).shelfPlays(plays),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: color.withValues(alpha: .75),
+                  ),
+                ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Marks a game nobody has played for months.
+class _DormantBadge extends StatelessWidget {
+  const _DormantBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Color(0xFFFFF4E6),
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 3)],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Icon(
+          Icons.bedtime_outlined,
+          size: 14,
+          color: const Color(0xFF5B4840),
+          semanticLabel: AppLocalizations.of(context).shelfDormant,
         ),
       ),
     );

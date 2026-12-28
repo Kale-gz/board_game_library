@@ -5,10 +5,54 @@
   "catalogue": "Catalogue",
   "playLog": "Plays",
   "settings": "Settings",
-  "myShelf": "My library",
+  "myShelf": "My shelf",
   "shelfCount": "{count, plural, =0{No games on your shelf} =1{1 game on your shelf} other{{count} games on your shelf}}",
   "emptyShelf": "Room for your first game",
   "emptyShelfBody": "Find a game you own and add it to your shelf.",
+  "addGames": "Add games",
+  "shelfSort": "Sort",
+  "shelfSortTitle": "A–Z",
+  "shelfSortRecent": "Recently added",
+  "shelfSortMostPlayed": "Most played",
+  "shelfTonight": "Tonight",
+  "shelfTonightTitle": "What can we play tonight?",
+  "shelfTonightPlayers": "Players",
+  "shelfTonightTime": "Time available",
+  "shelfTonightAnyTime": "Any",
+  "shelfTonightUpTo": "up to {minutes} min",
+  "@shelfTonightUpTo": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "shelfTonightShow": "Show games",
+  "shelfTonightClear": "Clear",
+  "shelfFitCount": "{count, plural, =0{No games fit} =1{1 game fits} other{{count} games fit}}",
+  "@shelfFitCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "shelfNothingFits": "None of your games fit tonight.",
+  "shelfPlays": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@shelfPlays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "shelfDormant": "Not played in over 6 months",
+  "shelfLastPlayed": "Last played {date}",
+  "@shelfLastPlayed": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "shelfRemoved": "{game} removed from your shelf",
+  "@shelfRemoved": {
+    "placeholders": {
+      "game": { "type": "String" }
+    }
+  },
   "browseCatalogue": "Browse the catalogue",
   "searchGames": "Search by game title",
   "clearSearch": "Clear search",
@@ -35,7 +79,7 @@
   "themeColorOcean": "Ocean",
   "themeColorPlum": "Plum",
   "themeColorSlate": "Slate",
-  "localData": "Your collection and plays are saved on this device.",
+  "localData": "Your shelf and plays are saved on this device.",
   "loadError": "Your saved collection could not be opened.",
   "loadErrorStartFresh": "Start with an empty collection",
   "startFreshTitle": "Start with an empty collection?",
@@ -85,8 +129,8 @@
   "detailLogPlayHint": "Only the date is required.",
   "detailAddToShelf": "Add to my shelf",
   "detailRemoveFromShelf": "Remove from my shelf",
-  "detailOnShelf": "In your collection",
-  "detailNotOnShelf": "Not in your collection · You can still log plays",
+  "detailOnShelf": "On your shelf",
+  "detailNotOnShelf": "Not on your shelf · You can still log plays",
   "detailPublished": "Published in {year}",
   "@detailPublished": {
     "placeholders": {

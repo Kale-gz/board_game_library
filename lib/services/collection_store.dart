@@ -75,6 +75,9 @@ class CollectionStore extends ChangeNotifier {
 
   bool owns(String gameId) => _data.owned.contains(gameId);
 
+  /// The games on the shelf, in the order they were added.
+  List<String> get ownedIds => List.unmodifiable(_data.owned);
+
   List<GamePlay> playsFor(String gameId) =>
       _data.plays.where((play) => play.gameId == gameId).toList();
 
@@ -86,6 +89,16 @@ class CollectionStore extends ChangeNotifier {
       final owned = {...data.owned};
       if (!owned.remove(gameId)) owned.add(gameId);
       return data.copyWith(owned: owned);
+    });
+  }
+
+  /// Puts a removed game back on the shelf at its former [index], so Undo
+  /// also restores its place in the "recently added" order.
+  Future<bool> restoreOwned(String gameId, int index) {
+    return _save((data) {
+      final owned = data.owned.where((id) => id != gameId).toList();
+      owned.insert(index.clamp(0, owned.length).toInt(), gameId);
+      return data.copyWith(owned: owned.toSet());
     });
   }
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
+import 'package:my_boardgame_app/data/game_search.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
@@ -31,14 +32,8 @@ class _CataloguePageState extends State<CataloguePage> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final query = _normalize(_query.trim());
     final games = boardGameCatalogue
-        .where(
-          (game) => [
-            game.title,
-            ...game.aliases,
-          ].any((name) => _normalize(name).contains(query)),
-        )
+        .where((game) => gameMatchesSearch(game, _query))
         .toList();
     return PageContent(
       children: [
@@ -114,14 +109,6 @@ class _CataloguePageState extends State<CataloguePage> {
       ],
     );
   }
-
-  String _normalize(String text) => text
-      .toLowerCase()
-      .replaceAll(RegExp('[àáâä]'), 'a')
-      .replaceAll(RegExp('[èéêë]'), 'e')
-      .replaceAll(RegExp('[ìíîï]'), 'i')
-      .replaceAll(RegExp('[òóôö]'), 'o')
-      .replaceAll(RegExp('[ùúûü]'), 'u');
 }
 
 class _CatalogueCard extends StatelessWidget {

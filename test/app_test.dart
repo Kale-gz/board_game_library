@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('uses English on an unsupported device language', (tester) async {
     await startApp(tester, const Locale('fr'));
-    expect(find.text('My library'), findsOneWidget);
+    expect(find.text('My shelf'), findsOneWidget);
     expect(find.text('Browse the catalogue'), findsOneWidget);
   });
 
@@ -411,6 +411,118 @@ void main() {
     expect(find.text('Play deleted'), findsOneWidget);
   });
 
+  testWidgets('logs a play from a long press on the shelf', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.toggleOwned('azul');
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Azul'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log a play'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save play'));
+    await tester.pumpAndSettle();
+    expect(store.playsFor('azul'), hasLength(1));
+    expect(find.text('1 play'), findsOneWidget);
+  });
+
+  testWidgets('removes a game from the shelf and offers undo', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    for (final id in ['azul', 'catan']) {
+      await store.toggleOwned(id);
+    }
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Azul'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from my shelf'));
+    await tester.pumpAndSettle();
+    expect(store.owns('azul'), isFalse);
+    expect(find.text('Azul removed from your shelf'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.ownedIds, ['azul', 'catan']);
+  });
+
+  testWidgets('sorts the shelf by most played', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    for (final id in ['azul', 'carcassonne', 'codenames']) {
+      await store.toggleOwned(id);
+    }
+    for (final id in ['codenames', 'codenames', 'carcassonne']) {
+      await store.savePlay(GamePlay(gameId: id, date: DateTime(2026, 12, 1)));
+    }
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('A–Z'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Most played'));
+    await tester.pumpAndSettle();
+
+    double left(String title) => tester.getTopLeft(find.text(title)).dx;
+    expect(left('Codenames'), lessThan(left('Carcassonne')));
+    expect(left('Carcassonne'), lessThan(left('Azul')));
+  });
+
+  testWidgets('shows only the games that fit tonight', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    for (final id in ['azul', 'codenames', '7-wonders']) {
+      await store.toggleOwned(id);
+    }
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tonight'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('6'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show games'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Azul'), findsNothing);
+    expect(find.text('Codenames'), findsOneWidget);
+    expect(find.text('7 Wonders'), findsOneWidget);
+    expect(find.text('2 games fit'), findsOneWidget);
+    expect(find.text('6 players'), findsOneWidget);
+  });
+
+  testWidgets('marks play counts and long-unplayed games', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    for (final id in ['azul', 'catan']) {
+      await store.toggleOwned(id);
+    }
+    final today = DateUtils.dateOnly(DateTime.now());
+    for (var i = 0; i < 2; i++) {
+      await store.savePlay(
+        GamePlay(
+          gameId: 'azul',
+          date: today.subtract(const Duration(days: 10)),
+        ),
+      );
+    }
+    await store.savePlay(
+      GamePlay(
+        gameId: 'catan',
+        date: today.subtract(const Duration(days: 400)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 plays'), findsOneWidget);
+    expect(find.text('1 play'), findsOneWidget);
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+  });
+
+  testWidgets('opens the catalogue from Add games', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.toggleOwned('azul');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add games'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search by game title'), findsOneWidget);
+  });
+
   testWidgets('opens the collection when loading is retried', (tester) async {
     var fail = true;
     final store = CollectionStore(
@@ -429,7 +541,7 @@ void main() {
     fail = false;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.text('My library'), findsOneWidget);
+    expect(find.text('My shelf'), findsOneWidget);
   });
 
   testWidgets('offers an empty collection when saved data is unreadable', (
@@ -458,7 +570,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start fresh'));
     await tester.pumpAndSettle();
-    expect(find.text('My library'), findsOneWidget);
+    expect(find.text('My shelf'), findsOneWidget);
     expect(backup, 'not json');
   });
 
