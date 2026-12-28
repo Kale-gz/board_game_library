@@ -44,6 +44,14 @@ class CollectionStore extends ChangeNotifier {
 
   /// The name the user gave their library, or empty for the default name.
   String get libraryName => _data.libraryName;
+
+  /// The user's own name, as they enter it among a play's players; empty
+  /// until they set it.
+  String get profileName => _data.profileName;
+
+  /// The photo shown as the user's avatar, if they chose one.
+  String? get avatarPhotoId =>
+      _data.avatarPhotoId.isEmpty ? null : _data.avatarPhotoId;
   List<GamePlay> get plays => List.unmodifiable(_data.plays);
 
   Future<void> load() async {
@@ -226,6 +234,24 @@ class CollectionStore extends ChangeNotifier {
   Future<bool> setLibraryName(String name) =>
       _save((data) => data.copyWith(libraryName: name.trim()));
 
+  Future<bool> setProfileName(String name) =>
+      _save((data) => data.copyWith(profileName: name.trim()));
+
+  /// Stores [photo] as the avatar; the previous avatar file is deleted.
+  Future<bool> setAvatar(Uint8List photo) {
+    final id = newPlayPhotoId();
+    return _save(
+      (data) => data.copyWith(avatarPhotoId: id),
+      newPhotos: {id: photo},
+      removeUnusedPhotos: true,
+    );
+  }
+
+  Future<bool> removeAvatar() => _save(
+    (data) => data.copyWith(avatarPhotoId: ''),
+    removeUnusedPhotos: true,
+  );
+
   Future<bool> _save(
     _CollectionData Function(_CollectionData) update, {
     Map<String, Uint8List> newPhotos = const {},
@@ -297,6 +323,8 @@ class _CollectionData {
     this.appearance = 'system',
     this.themeColor = ThemeColor.terracotta,
     this.libraryName = '',
+    this.profileName = '',
+    this.avatarPhotoId = '',
   });
 
   factory _CollectionData.fromJson(Map<String, dynamic> json) {
@@ -328,6 +356,15 @@ class _CollectionData {
         final String name => name,
         _ => '',
       },
+      // Optional: collections saved before profiles start without one.
+      profileName: switch (json['profileName']) {
+        final String name => name,
+        _ => '',
+      },
+      avatarPhotoId: switch (json['avatarPhotoId']) {
+        final String id => id,
+        _ => '',
+      },
     );
   }
 
@@ -338,8 +375,16 @@ class _CollectionData {
   final String appearance;
   final ThemeColor themeColor;
   final String libraryName;
+  final String profileName;
 
-  Set<String> get photoIds => {for (final play in plays) ...play.photoIds};
+  /// Empty without an avatar.
+  final String avatarPhotoId;
+
+  /// Every photo the collection uses, so none of them is cleaned up.
+  Set<String> get photoIds => {
+    for (final play in plays) ...play.photoIds,
+    if (avatarPhotoId.isNotEmpty) avatarPhotoId,
+  };
 
   _CollectionData copyWith({
     Set<String>? owned,
@@ -349,6 +394,8 @@ class _CollectionData {
     String? appearance,
     ThemeColor? themeColor,
     String? libraryName,
+    String? profileName,
+    String? avatarPhotoId,
   }) => _CollectionData(
     owned: owned ?? this.owned,
     plays: plays ?? this.plays,
@@ -357,6 +404,8 @@ class _CollectionData {
     appearance: appearance ?? this.appearance,
     themeColor: themeColor ?? this.themeColor,
     libraryName: libraryName ?? this.libraryName,
+    profileName: profileName ?? this.profileName,
+    avatarPhotoId: avatarPhotoId ?? this.avatarPhotoId,
   );
 
   Map<String, Object> toJson() => {
@@ -368,5 +417,7 @@ class _CollectionData {
     'appearance': appearance,
     'themeColor': themeColor.name,
     'libraryName': libraryName,
+    'profileName': profileName,
+    'avatarPhotoId': avatarPhotoId,
   };
 }

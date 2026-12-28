@@ -231,6 +231,83 @@
   "playResultHint": "Tocca il trofeo accanto a ogni giocatore che ha vinto.",
   "playResultNoPlayers": "Aggiungi i giocatori per indicare chi ha vinto.",
   "playEarlierResultRemove": "Rimuovi il risultato precedente",
+  "profile": "Profilo",
+  "profileName": "Il tuo nome",
+  "profileNameHelper": "Scrivilo come lo inserisci tra i giocatori di una partita.",
+  "profileAddName": "Aggiungi il tuo nome",
+  "profileNameWhy": "Con il tuo nome, l’app ti trova tra i giocatori di una partita e conta le tue vittorie.",
+  "profileEditName": "Modifica il nome",
+  "profileChangePhoto": "Cambia foto",
+  "profileChoosePhoto": "Scegli una foto",
+  "profileRemovePhoto": "Rimuovi la foto",
+  "profilePhotoError": "Impossibile usare questa foto. Provane un’altra.",
+  "profileStats": "Le tue statistiche",
+  "profileNoPlays": "Le statistiche compaiono dopo la prima partita.",
+  "profileGames": "Giochi diversi",
+  "profileTopGame": "Il più giocato · {count, plural, =1{1 partita} other{{count} partite}}",
+  "@profileTopGame": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "profileTopOpponent": "Avversario più frequente · {count, plural, =1{1 partita} other{{count} partite}}",
+  "@profileTopOpponent": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "playAddMe": "Aggiungimi",
+  "statsHours": "{hours} h",
+  "@statsHours": {
+    "placeholders": {
+      "hours": { "type": "int" }
+    }
+  },
+  "statsHoursMinutes": "{hours} h {minutes} min",
+  "@statsHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "stats": "Statistiche",
+  "statsIntro": "Scegli un gioco per vedere com’è andata.",
+  "statsEmpty": "Registra una partita per vedere qui le statistiche.",
+  "statsGameTitle": "Statistiche del gioco",
+  "statsNoPlays": "Ancora nessuna partita per questo gioco.",
+  "statsFirstPlayed": "Prima partita: {date}",
+  "@statsFirstPlayed": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statsYourWinRate": "La tua percentuale di vittorie",
+  "statsAverageDuration": "Durata media",
+  "statsAveragePerPlayer": "Durata media per giocatore",
+  "statsAveragePlayers": "Giocatori in media",
+  "statsAveragesHint": "Le medie escludono le partite senza durata o numero di giocatori registrati.",
+  "statsScores": "Punteggi",
+  "statsHighestScore": "Punteggio più alto · {name}, {date}",
+  "@statsHighestScore": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "statsAverageWinningScore": "Punteggio medio dei vincitori",
+  "statsPlayers": "Giocatori",
+  "statsYou": "{name} (tu)",
+  "@statsYou": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "statsWins": "{count, plural, =0{nessuna vittoria} =1{1 vittoria} other{{count} vittorie}}",
+  "@statsWins": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "playNobodyWon": "Nessuno ha vinto",
   "playWinner": "Vincitore",
   "playWinnerToggle": "Il giocatore {index} ha vinto",

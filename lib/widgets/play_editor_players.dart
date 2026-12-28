@@ -38,16 +38,19 @@ num? parsePlayEditorScore(String value) {
 
 /// The number of rows is the player count. Without rows, shortcuts for the
 /// game's player range add that many blank rows in one tap. A trophy on each
-/// row marks the winners.
+/// row marks the winners, and a "me" chip adds the user by their profile
+/// name.
 class PlayEditorPlayers extends StatelessWidget {
   const PlayEditorPlayers({
     super.key,
     required this.participants,
     required this.suggestions,
+    required this.profileName,
     required this.minPlayers,
     required this.maxPlayers,
     required this.enabled,
     required this.onAdd,
+    required this.onAddMe,
     required this.onRemove,
     required this.onToggleWinner,
     required this.onCountSelected,
@@ -57,10 +60,14 @@ class PlayEditorPlayers extends StatelessWidget {
 
   /// Names from earlier plays, most recent first.
   final List<String> suggestions;
+
+  /// The user's name, or empty when they have not set one.
+  final String profileName;
   final int minPlayers;
   final int maxPlayers;
   final bool enabled;
   final VoidCallback onAdd;
+  final VoidCallback onAddMe;
   final ValueChanged<PlayEditorParticipantDraft> onRemove;
   final ValueChanged<PlayEditorParticipantDraft> onToggleWinner;
   final ValueChanged<int> onCountSelected;
@@ -78,6 +85,13 @@ class PlayEditorPlayers extends StatelessWidget {
           candidate != query &&
           !taken.contains(candidate);
     });
+  }
+
+  bool get _userListed {
+    final you = profileName.trim().toLowerCase();
+    return participants.any(
+      (participant) => participant.name.text.trim().toLowerCase() == you,
+    );
   }
 
   @override
@@ -121,13 +135,32 @@ class PlayEditorPlayers extends StatelessWidget {
               onToggleWinner: () => onToggleWinner(participant),
             ),
           ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: enabled ? onAdd : null,
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-            label: Text(l10n.playAddPlayer),
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: enabled ? onAdd : null,
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: Text(l10n.playAddPlayer),
+            ),
+            if (profileName.trim().isNotEmpty)
+              // Goes away as soon as the user's name is in a row, even while
+              // it is still being typed.
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  for (final participant in participants) participant.name,
+                ]),
+                builder: (context, _) => _userListed
+                    ? const SizedBox.shrink()
+                    : ActionChip(
+                        avatar: const Icon(Icons.person_outline),
+                        label: Text(l10n.playAddMe),
+                        onPressed: enabled ? onAddMe : null,
+                      ),
+              ),
+          ],
         ),
       ],
     );

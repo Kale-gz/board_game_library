@@ -50,6 +50,19 @@ class PlayPhotoPicker {
     return _readImages(selection);
   }
 
+  /// One photo for the profile avatar, small since it is shown in a circle.
+  /// Null when the user cancels.
+  static Future<Uint8List?> pickAvatar() async {
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 85,
+      requestFullMetadata: false,
+    );
+    return file == null ? null : _readImage(file);
+  }
+
   static Future<List<Uint8List>> _readImages(List<XFile> files) async {
     return [for (final file in files) await _readImage(file)];
   }

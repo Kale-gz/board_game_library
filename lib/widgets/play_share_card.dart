@@ -54,7 +54,7 @@ class PlayShareCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final numbers = NumberFormat.decimalPattern(locale)
-      ..maximumFractionDigits = 20;
+      ..maximumFractionDigits = 3;
     final rows = _rows(l10n, numbers);
     final twoColumns = rows.length > 5;
     final photo = this.photo;

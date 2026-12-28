@@ -605,6 +605,25 @@ void main() {
     expect(find.text('My shelf'), findsNothing);
   });
 
+  testWidgets('opens the Stats tab from the toolbar', (tester) async {
+    await startApp(tester, const Locale('en'));
+    await tester.tap(find.byTooltip('Stats'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log a play to see stats here.'), findsOneWidget);
+  });
+
+  testWidgets('opens the profile from the top bar', (tester) async {
+    await startApp(tester, const Locale('en'));
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add your name'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('My shelf'), findsOneWidget);
+  });
+
   testWidgets('gives pop-up menus rounded corners', (tester) async {
     await startApp(tester, const Locale('en'));
     final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;

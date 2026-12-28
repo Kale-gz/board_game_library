@@ -148,6 +148,71 @@ void main() {
     expect(store.plays.single.nobodyWon, isFalse);
   });
 
+  testWidgets('adds the user with the Me chip', (tester) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await store.setProfileName('Ada');
+    await _pumpEditorHost(tester, store, editFirstPlay: false);
+
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.widgetWithText(ActionChip, '2'));
+    await _tap(tester, find.widgetWithText(ActionChip, 'Add me'));
+    // The first empty name is filled in, and the chip goes away.
+    expect(find.widgetWithText(TextFormField, 'Ada'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Add me'), findsNothing);
+    await _tap(tester, find.byTooltip('Player 1 won'));
+    await _tap(tester, find.text('Save play'));
+
+    final play = store.plays.single;
+    expect(play.playerCount, 2);
+    expect(play.participants.single.name, 'Ada');
+    expect(play.outcomeFor(store.profileName), PlayOutcome.win);
+  });
+
+  testWidgets('adds a row for the user when every row is taken', (
+    tester,
+  ) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await store.setProfileName('Ada');
+    await _pumpEditorHost(tester, store, editFirstPlay: false);
+
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.widgetWithText(ActionChip, '2'));
+    // A row with a trophy but no name is not free: filling it would make
+    // the user the winner.
+    await _tap(tester, find.byTooltip('Player 1 won'));
+    await _enter(
+      tester,
+      find.widgetWithText(TextFormField, 'Player 2'),
+      'Bruno',
+    );
+    await _tap(tester, find.widgetWithText(ActionChip, 'Add me'));
+    await _tap(tester, find.text('Save play'));
+
+    final play = store.plays.single;
+    expect(play.playerCount, 3);
+    expect(play.participants.map((player) => player.name), [
+      '',
+      'Bruno',
+      'Ada',
+    ]);
+    expect(play.participants.map((player) => player.won), [
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  testWidgets('offers the Me chip only with a profile name', (tester) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await _pumpEditorHost(tester, store, editFirstPlay: false);
+
+    await _tap(tester, find.text('Open editor'));
+    expect(find.widgetWithText(ActionChip, 'Add me'), findsNothing);
+  });
+
   testWidgets('suggests player names from earlier plays', (tester) async {
     final store = await _openStore();
     addTearDown(store.dispose);

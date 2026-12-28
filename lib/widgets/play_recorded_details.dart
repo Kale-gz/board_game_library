@@ -28,7 +28,7 @@ class PlayRecordedDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final numbers = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
-    )..maximumFractionDigits = 20;
+    )..maximumFractionDigits = 3;
     return Padding(
       padding: padding,
       child: Column(

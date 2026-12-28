@@ -283,6 +283,83 @@
   "playResultHint": "Tap the trophy next to each player who won.",
   "playResultNoPlayers": "Add the players to mark who won.",
   "playEarlierResultRemove": "Remove earlier result",
+  "profile": "Profile",
+  "profileName": "Your name",
+  "profileNameHelper": "Write it as you enter it among a play's players.",
+  "profileAddName": "Add your name",
+  "profileNameWhy": "With your name, the app can find you among a play's players and count your wins.",
+  "profileEditName": "Edit name",
+  "profileChangePhoto": "Change photo",
+  "profileChoosePhoto": "Choose photo",
+  "profileRemovePhoto": "Remove photo",
+  "profilePhotoError": "Could not use that photo. Please try another one.",
+  "profileStats": "Your stats",
+  "profileNoPlays": "Your stats appear after your first play.",
+  "profileGames": "Different games",
+  "profileTopGame": "Most played · {count, plural, =1{1 play} other{{count} plays}}",
+  "@profileTopGame": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "profileTopOpponent": "Most frequent opponent · {count, plural, =1{1 play} other{{count} plays}}",
+  "@profileTopOpponent": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "playAddMe": "Add me",
+  "statsHours": "{hours} h",
+  "@statsHours": {
+    "placeholders": {
+      "hours": { "type": "int" }
+    }
+  },
+  "statsHoursMinutes": "{hours} h {minutes} min",
+  "@statsHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "stats": "Stats",
+  "statsIntro": "Choose a game to see how your plays went.",
+  "statsEmpty": "Log a play to see stats here.",
+  "statsGameTitle": "Game stats",
+  "statsNoPlays": "No plays of this game yet.",
+  "statsFirstPlayed": "First played {date}",
+  "@statsFirstPlayed": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statsYourWinRate": "Your win rate",
+  "statsAverageDuration": "Average duration",
+  "statsAveragePerPlayer": "Average duration per player",
+  "statsAveragePlayers": "Average players",
+  "statsAveragesHint": "Averages leave out plays without a recorded duration or number of players.",
+  "statsScores": "Scores",
+  "statsHighestScore": "Highest score · {name}, {date}",
+  "@statsHighestScore": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "statsAverageWinningScore": "Average winning score",
+  "statsPlayers": "Players",
+  "statsYou": "{name} (you)",
+  "@statsYou": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "statsWins": "{count, plural, =0{no wins} =1{1 win} other{{count} wins}}",
+  "@statsWins": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "playNobodyWon": "Nobody won",
   "playWinner": "Winner",
   "playWinnerToggle": "Player {index} won",

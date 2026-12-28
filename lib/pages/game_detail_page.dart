@@ -8,6 +8,7 @@ import 'package:my_boardgame_app/widgets/icon_fact.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
 import 'package:my_boardgame_app/widgets/play_menu_button.dart';
 import 'package:my_boardgame_app/widgets/play_recorded_details.dart';
+import 'package:my_boardgame_app/widgets/stat_grid.dart';
 import 'package:my_boardgame_app/widgets/storage_error_text.dart';
 
 class GameDetailPage extends StatefulWidget {
@@ -114,7 +115,10 @@ class _GameDetailPageState extends State<GameDetailPage> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 24),
-                    _GameStatistics(plays: plays),
+                    _GameStatistics(
+                      plays: plays,
+                      profileName: widget.store.profileName,
+                    ),
                     const SizedBox(height: 24),
                     _SectionHeading(
                       title: l10n.detailCustomFields,
@@ -334,16 +338,17 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _GameStatistics extends StatelessWidget {
-  const _GameStatistics({required this.plays});
+  const _GameStatistics({required this.plays, required this.profileName});
 
   final List<GamePlay> plays;
+
+  /// Finds the user among each play's players.
+  final String profileName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Until the profile names the user, only results saved before winners
-    // could be marked say how the user did.
-    final outcomes = [for (final play in plays) play.outcomeFor(null)];
+    final outcomes = [for (final play in plays) play.outcomeFor(profileName)];
     final wins = outcomes.where((outcome) => outcome == PlayOutcome.win).length;
     final recorded = outcomes
         .where((outcome) => outcome != PlayOutcome.unrecorded)
@@ -353,58 +358,22 @@ class _GameStatistics extends StatelessWidget {
       (total, play) => total + (play.durationMinutes ?? 0),
     );
     final values = [
-      (l10n.detailTotalPlays, '${plays.length}'),
-      (l10n.detailWins, '$wins'),
+      (label: l10n.detailTotalPlays, value: '${plays.length}'),
+      (label: l10n.detailWins, value: '$wins'),
       (
-        l10n.detailWinRate,
-        recorded == 0
+        label: l10n.detailWinRate,
+        value: recorded == 0
             ? l10n.detailNoRecordedOutcome
             : l10n.detailPercent((wins * 100 / recorded).round()),
       ),
-      (l10n.detailRecordedTime, l10n.detailMinutes(minutes)),
+      (label: l10n.detailRecordedTime, value: formatPlayTime(l10n, minutes)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeading(title: l10n.detailStatistics),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
-            final columns = !largeText && constraints.maxWidth >= 600
-                ? 4
-                : !largeText && constraints.maxWidth >= 320
-                ? 2
-                : 1;
-            final width = (constraints.maxWidth - 12 * (columns - 1)) / columns;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: values.map((stat) {
-                return SizedBox(
-                  width: width,
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            stat.$2,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(stat.$1),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
+        StatGrid(values: values),
         const SizedBox(height: 8),
         Text(
           l10n.detailStatisticsHint,

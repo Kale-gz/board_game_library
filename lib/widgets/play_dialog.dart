@@ -153,6 +153,24 @@ class _PlayDialogState extends State<PlayDialog> {
     setState(() => _participants.add(PlayEditorParticipantDraft()));
   }
 
+  /// Puts the user's name in the first empty row, or in a new row. A row
+  /// with a score or a trophy belongs to someone else.
+  void _addMe() {
+    final name = widget.store.profileName;
+    setState(() {
+      final row = _participants
+          .where((participant) => participant.isBlank)
+          .firstOrNull;
+      if (row == null) {
+        _participants.add(
+          PlayEditorParticipantDraft(PlayParticipant(name: name)),
+        );
+      } else {
+        row.name.text = name;
+      }
+    });
+  }
+
   void _selectPlayerCount(int count) {
     setState(() {
       while (_participants.length < count) {
@@ -368,10 +386,12 @@ class _PlayDialogState extends State<PlayDialog> {
       PlayEditorPlayers(
         participants: _participants,
         suggestions: _knownNames,
+        profileName: widget.store.profileName,
         minPlayers: widget.game.minPlayers,
         maxPlayers: widget.game.maxPlayers,
         enabled: !_saving,
         onAdd: _addParticipant,
+        onAddMe: _addMe,
         onRemove: _removeParticipant,
         onToggleWinner: _toggleWinner,
         onCountSelected: _selectPlayerCount,

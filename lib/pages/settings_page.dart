@@ -3,6 +3,7 @@ import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/page_content.dart';
+import 'package:my_boardgame_app/widgets/text_entry_dialog.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.store});
@@ -32,8 +33,15 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _editLibraryName() async {
     final name = await showDialog<String>(
       context: context,
-      builder: (context) =>
-          _LibraryNameDialog(initial: widget.store.libraryName),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return TextEntryDialog(
+          title: l10n.libraryName,
+          initial: widget.store.libraryName,
+          hint: l10n.myShelf,
+          helper: l10n.libraryNameHelper(l10n.myShelf),
+        );
+      },
     );
     if (!mounted) return;
     await _change(name, widget.store.setLibraryName);
@@ -209,57 +217,6 @@ class _LibraryNameField extends StatelessWidget {
         ),
         child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-    );
-  }
-}
-
-/// Edits the library's name. Closes with the new name, which may be empty to
-/// restore the default, or with nothing when cancelled.
-class _LibraryNameDialog extends StatefulWidget {
-  const _LibraryNameDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_LibraryNameDialog> createState() => _LibraryNameDialogState();
-}
-
-class _LibraryNameDialogState extends State<_LibraryNameDialog> {
-  late final _name = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _save() => Navigator.of(context).pop(_name.text.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.libraryName),
-      content: TextField(
-        controller: _name,
-        autofocus: true,
-        maxLength: 40,
-        textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _save(),
-        decoration: InputDecoration(
-          hintText: l10n.myShelf,
-          helperText: l10n.libraryNameHelper(l10n.myShelf),
-          helperMaxLines: 2,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _save, child: Text(l10n.save)),
-      ],
     );
   }
 }

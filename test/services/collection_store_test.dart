@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
+import 'package:my_boardgame_app/services/play_photo_storage.dart';
 
 void main() {
   test(
@@ -358,6 +361,47 @@ void main() {
     addTearDown(reopened.dispose);
     await reopened.load();
     expect(reopened.libraryName, 'Casa Rossi');
+  });
+
+  test('remembers the profile name and avatar photo', () async {
+    final photos = MemoryPlayPhotoStorage();
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+      photoStorage: photos,
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await store.load();
+    expect(store.profileName, isEmpty);
+    expect(store.avatarPhotoId, isNull);
+    expect(await store.setProfileName('  Ada  '), isTrue);
+    final first = Uint8List.fromList([1, 2, 3]);
+    expect(await store.setAvatar(first), isTrue);
+    final firstId = store.avatarPhotoId!;
+    expect(await photos.read(firstId), first);
+
+    // Cleaning up after a deleted play never removes the avatar, and a new
+    // avatar replaces the old file.
+    await store.discardUnreferencedPhotos([firstId]);
+    expect(await photos.read(firstId), first);
+    expect(await store.setAvatar(Uint8List.fromList([4])), isTrue);
+    expect(await photos.read(firstId), isNull);
+    final secondId = store.avatarPhotoId!;
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.profileName, 'Ada');
+    expect(reopened.avatarPhotoId, secondId);
+    expect(await reopened.removeAvatar(), isTrue);
+    expect(reopened.avatarPhotoId, isNull);
+    expect(await photos.read(secondId), isNull);
   });
 
   test('remembers the chosen main colour', () async {

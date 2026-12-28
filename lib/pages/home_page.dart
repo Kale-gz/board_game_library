@@ -6,13 +6,16 @@ import 'package:my_boardgame_app/pages/catalogue_page.dart';
 import 'package:my_boardgame_app/pages/game_detail_page.dart';
 import 'package:my_boardgame_app/pages/play_detail_page.dart';
 import 'package:my_boardgame_app/pages/play_log_page.dart';
+import 'package:my_boardgame_app/pages/profile_page.dart';
 import 'package:my_boardgame_app/pages/settings_page.dart';
 import 'package:my_boardgame_app/pages/shelf_page.dart';
+import 'package:my_boardgame_app/pages/stats_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/create_menu_button.dart';
 import 'package:my_boardgame_app/widgets/floating_navigation.dart';
 import 'package:my_boardgame_app/widgets/game_picker_sheet.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
+import 'package:my_boardgame_app/widgets/profile_avatar.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -162,6 +165,16 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
+            tooltip: l10n.profile,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                settings: const RouteSettings(name: 'profile'),
+                builder: (context) => ProfilePage(store: store),
+              ),
+            ),
+            icon: ProfileAvatar(store: store, radius: 14),
+          ),
+          IconButton(
             tooltip: l10n.settings,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -191,6 +204,7 @@ class _HomePageState extends State<HomePage> {
                 onBrowse: () => _select(1),
                 onPlay: _openPlay,
               ),
+              StatsPage(store: store),
             ],
           );
         },
@@ -213,6 +227,11 @@ class _HomePageState extends State<HomePage> {
             icon: Icons.calendar_today_outlined,
             selectedIcon: Icons.calendar_today,
             label: l10n.playLog,
+          ),
+          FloatingDestination(
+            icon: Icons.insights_outlined,
+            selectedIcon: Icons.insights,
+            label: l10n.stats,
           ),
         ],
         action: CreateMenuButton(onLogPlay: _logPlay, onAddGame: _addGame),

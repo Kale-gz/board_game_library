@@ -56,15 +56,20 @@ class FloatingNavigation extends StatelessWidget {
                     shape: const StadiumBorder(),
                     child: SizedBox(
                       height: 64,
+                      // Equal slots: on narrow phones the buttons shrink
+                      // instead of overflowing.
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           for (final (index, destination)
                               in destinations.indexed)
-                            _DestinationButton(
-                              destination: destination,
-                              selected: index == selectedIndex,
-                              onPressed: () => onSelected(index),
+                            Expanded(
+                              child: Center(
+                                child: _DestinationButton(
+                                  destination: destination,
+                                  selected: index == selectedIndex,
+                                  onPressed: () => onSelected(index),
+                                ),
+                              ),
                             ),
                         ],
                       ),
