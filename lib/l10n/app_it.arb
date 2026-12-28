@@ -128,7 +128,6 @@
   "detailPlayHistory": "Cronologia delle partite",
   "detailNoPlays": "Nessuna partita registrata.",
   "detailPlayDate": "Data della partita",
-  "detailPlayersOptional": "Numero di giocatori (facoltativo)",
   "detailDurationOptional": "Durata in minuti (facoltativa)",
   "detailOutcomeOptional": "Esito (facoltativo)",
   "detailNotesOptional": "Note (facoltative)",
@@ -153,18 +152,27 @@
     }
   },
   "playPlayerDetails": "Dettagli dei giocatori",
-  "playPlayerDetailsHint": "Lascia vuoto il numero di giocatori per usare quello di questo elenco.",
   "playPlayerNameOptional": "Nome (facoltativo)",
-  "playPlayerScoreOptional": "Punteggio (facoltativo)",
   "playPlayerScoreInvalid": "Inserisci un numero, come 12, -3 o 2,5.",
-  "playPlayerCountTooSmall": "Il numero di giocatori deve includere tutte le righe di dettagli. Aumentalo o rimuovi una riga.",
-  "playAddPlayerDetails": "Aggiungi dettagli giocatore",
-  "playRemovePlayerDetails": "Rimuovi dettagli del giocatore {index}",
-  "@playRemovePlayerDetails": {
+  "playRemovePlayer": "Rimuovi giocatore {index}",
+  "@playRemovePlayer": {
     "placeholders": {
       "index": { "type": "int" }
     }
   },
+  "playAddPlayer": "Aggiungi giocatore",
+  "playPlayerScore": "Punteggio",
+  "playPlayerScoreFor": "Punteggio del giocatore {index}",
+  "@playPlayerScoreFor": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playPlayerCountPrompt": "Quanti hanno giocato?",
+  "playSectionWhen": "Quando",
+  "playSectionPlayers": "Giocatori",
+  "playSectionResult": "Risultato",
+  "playSectionNotes": "Note e foto",
   "playPhotoSection": "Foto",
   "playPhotoHint": "Tocca una foto per ingrandirla.",
   "playAddPhotos": "Aggiungi foto",

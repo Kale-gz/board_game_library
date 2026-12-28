@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 
-/// Controllers are allocated only for explicitly recorded participant rows.
+/// One editable player row. Every row counts as a player; the name and score
+/// stay optional.
 class PlayEditorParticipantDraft {
   PlayEditorParticipantDraft([PlayParticipant? participant])
     : name = TextEditingController(text: participant?.name),
@@ -10,6 +11,9 @@ class PlayEditorParticipantDraft {
 
   final TextEditingController name;
   final TextEditingController score;
+  final nameFocus = FocusNode();
+
+  bool get isBlank => name.text.trim().isEmpty && score.text.trim().isEmpty;
 
   PlayParticipant toParticipant() => PlayParticipant(
     name: name.text.trim(),
@@ -19,6 +23,7 @@ class PlayEditorParticipantDraft {
   void dispose() {
     name.dispose();
     score.dispose();
+    nameFocus.dispose();
   }
 }
 
@@ -27,21 +32,46 @@ num? parsePlayEditorScore(String value) {
   return number != null && number.isFinite ? number : null;
 }
 
+/// The number of rows is the player count. Without rows, shortcuts for the
+/// game's player range add that many blank rows in one tap.
 class PlayEditorPlayers extends StatelessWidget {
   const PlayEditorPlayers({
     super.key,
     required this.participants,
+    required this.suggestions,
+    required this.minPlayers,
+    required this.maxPlayers,
     required this.enabled,
-    required this.canAdd,
     required this.onAdd,
     required this.onRemove,
+    required this.onCountSelected,
   });
 
   final List<PlayEditorParticipantDraft> participants;
+
+  /// Names from earlier plays, most recent first.
+  final List<String> suggestions;
+  final int minPlayers;
+  final int maxPlayers;
   final bool enabled;
-  final bool canAdd;
   final VoidCallback onAdd;
   final ValueChanged<PlayEditorParticipantDraft> onRemove;
+  final ValueChanged<int> onCountSelected;
+
+  /// Suggestions that start with [text], leaving out names used in other rows.
+  Iterable<String> _options(PlayEditorParticipantDraft row, String text) {
+    final query = text.trim().toLowerCase();
+    final taken = {
+      for (final other in participants)
+        if (other != row) other.name.text.trim().toLowerCase(),
+    };
+    return suggestions.where((name) {
+      final candidate = name.toLowerCase();
+      return candidate.startsWith(query) &&
+          candidate != query &&
+          !taken.contains(candidate);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,65 +79,127 @@ class PlayEditorPlayers extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.playPlayerDetails),
-        const SizedBox(height: 4),
-        Text(
-          l10n.playPlayerDetailsHint,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        if (participants.isEmpty) ...[
+          Text(
+            l10n.playPlayerCountPrompt,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var count = minPlayers; count <= maxPlayers; count++)
+                ActionChip(
+                  label: Text(
+                    '$count',
+                    semanticsLabel: l10n.detailPlayerCount(count),
+                  ),
+                  onPressed: enabled ? () => onCountSelected(count) : null,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         for (final (index, participant) in participants.indexed)
           Padding(
             key: ObjectKey(participant),
-            padding: const EdgeInsets.only(top: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(l10n.playPlayerNumber(index + 1))),
-                    IconButton(
-                      onPressed: enabled ? () => onRemove(participant) : null,
-                      tooltip: l10n.playRemovePlayerDetails(index + 1),
-                      icon: const Icon(Icons.remove_circle_outline),
-                    ),
-                  ],
-                ),
-                TextFormField(
-                  controller: participant.name,
-                  enabled: enabled,
-                  decoration: InputDecoration(
-                    labelText: l10n.playPlayerNameOptional,
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: participant.score,
-                  enabled: enabled,
-                  decoration: InputDecoration(
-                    labelText: l10n.playPlayerScoreOptional,
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    signed: true,
-                    decimal: true,
-                  ),
-                  textInputAction: TextInputAction.next,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) return null;
-                    return parsePlayEditorScore(value) == null
-                        ? l10n.playPlayerScoreInvalid
-                        : null;
-                  },
-                ),
-              ],
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _PlayerRow(
+              participant: participant,
+              number: index + 1,
+              enabled: enabled,
+              options: (text) => _options(participant, text),
+              onRemove: () => onRemove(participant),
             ),
           ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: enabled && canAdd ? onAdd : null,
-          icon: const Icon(Icons.person_add_alt_1_outlined),
-          label: Text(l10n.playAddPlayerDetails),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: enabled ? onAdd : null,
+            icon: const Icon(Icons.person_add_alt_1_outlined),
+            label: Text(l10n.playAddPlayer),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlayerRow extends StatelessWidget {
+  const _PlayerRow({
+    required this.participant,
+    required this.number,
+    required this.enabled,
+    required this.options,
+    required this.onRemove,
+  });
+
+  final PlayEditorParticipantDraft participant;
+  final int number;
+  final bool enabled;
+  final Iterable<String> Function(String text) options;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Autocomplete<String>(
+            textEditingController: participant.name,
+            focusNode: participant.nameFocus,
+            optionsBuilder: (value) => options(value.text),
+            fieldViewBuilder: (context, controller, focusNode, _) {
+              return TextFormField(
+                controller: controller,
+                focusNode: focusNode,
+                enabled: enabled,
+                decoration: InputDecoration(
+                  labelText: l10n.playPlayerNumber(number),
+                  hintText: l10n.playPlayerNameOptional,
+                ),
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 104,
+          child: TextFormField(
+            controller: participant.score,
+            enabled: enabled,
+            decoration: InputDecoration(
+              label: Text(
+                l10n.playPlayerScore,
+                semanticsLabel: l10n.playPlayerScoreFor(number),
+              ),
+              errorMaxLines: 3,
+            ),
+            keyboardType: const TextInputType.numberWithOptions(
+              signed: true,
+              decimal: true,
+            ),
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) return null;
+              return parsePlayEditorScore(value) == null
+                  ? l10n.playPlayerScoreInvalid
+                  : null;
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: IconButton(
+            onPressed: enabled ? onRemove : null,
+            tooltip: l10n.playRemovePlayer(number),
+            icon: const Icon(Icons.remove_circle_outline),
+          ),
         ),
       ],
     );

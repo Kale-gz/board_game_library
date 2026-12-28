@@ -41,19 +41,14 @@ class PlayDialog extends StatefulWidget {
 
 class _PlayDialogState extends State<PlayDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _players = TextEditingController(
-    text: widget.play?.playerCount?.toString(),
-  );
   late final _duration = TextEditingController(
     text: widget.play?.durationMinutes?.toString(),
   );
   late final _notes = TextEditingController(text: widget.play?.notes);
   late DateTime _date = widget.play?.date ?? DateUtils.dateOnly(DateTime.now());
   late PlayOutcome _outcome = widget.play?.outcome ?? PlayOutcome.unrecorded;
-  late final _participants = [
-    for (final participant in widget.play?.participants ?? <PlayParticipant>[])
-      PlayEditorParticipantDraft(participant),
-  ];
+  late final _participants = _initialParticipants();
+  late final _knownNames = _namesFromEarlierPlays();
   late final _photoIds = [...?widget.play?.photoIds];
   final _newPhotos = <String, Uint8List>{};
   bool _saving = false;
@@ -68,14 +63,36 @@ class _PlayDialogState extends State<PlayDialog> {
   @override
   void initState() {
     super.initState();
-    _players.addListener(_playerCountChanged);
     if (widget.pickPhotos == null) {
       _checkingRecovery = true;
       unawaited(_checkRecoveredPhotos());
     }
   }
 
-  void _playerCountChanged() => setState(() {});
+  /// One row per player: a play may count more players than it names.
+  List<PlayEditorParticipantDraft> _initialParticipants() {
+    final play = widget.play;
+    if (play == null) return [];
+    final count = play.playerCount ?? 0;
+    return [
+      for (final participant in play.participants)
+        PlayEditorParticipantDraft(participant),
+      for (var row = play.participants.length; row < count; row++)
+        PlayEditorParticipantDraft(),
+    ];
+  }
+
+  /// Names from earlier plays, most recent first, without case duplicates.
+  List<String> _namesFromEarlierPlays() {
+    final names = <String, String>{};
+    for (final play in widget.store.plays) {
+      for (final participant in play.participants) {
+        final name = participant.name.trim();
+        if (name.isNotEmpty) names.putIfAbsent(name.toLowerCase(), () => name);
+      }
+    }
+    return names.values.toList();
+  }
 
   Future<void> _checkRecoveredPhotos() async {
     try {
@@ -92,8 +109,6 @@ class _PlayDialogState extends State<PlayDialog> {
 
   @override
   void dispose() {
-    _players.removeListener(_playerCountChanged);
-    _players.dispose();
     _duration.dispose();
     _notes.dispose();
     for (final participant in _participants) {
@@ -123,19 +138,16 @@ class _PlayDialogState extends State<PlayDialog> {
         : null;
   }
 
-  String? _validatePlayerCount(String? value) {
-    final error = _validateNumber(value);
-    if (error != null) return error;
-    final count = int.tryParse(value?.trim() ?? '');
-    return count != null && count < _participants.length
-        ? AppLocalizations.of(context).playPlayerCountTooSmall
-        : null;
+  void _addParticipant() {
+    setState(() => _participants.add(PlayEditorParticipantDraft()));
   }
 
-  void _addParticipant() {
-    final count = int.tryParse(_players.text.trim());
-    if (count != null && _participants.length >= count) return;
-    setState(() => _participants.add(PlayEditorParticipantDraft()));
+  void _selectPlayerCount(int count) {
+    setState(() {
+      while (_participants.length < count) {
+        _participants.add(PlayEditorParticipantDraft());
+      }
+    });
   }
 
   void _removeParticipant(PlayEditorParticipantDraft participant) {
@@ -185,6 +197,7 @@ class _PlayDialogState extends State<PlayDialog> {
       _saving = true;
       _storageError = false;
     });
+    final namedRows = _participants.lastIndexWhere((row) => !row.isBlank) + 1;
     var saved = false;
     try {
       saved = await widget.store.savePlay(
@@ -192,11 +205,9 @@ class _PlayDialogState extends State<PlayDialog> {
           id: widget.play?.id,
           gameId: widget.game.id,
           date: _date,
-          playerCount:
-              int.tryParse(_players.text.trim()) ??
-              (_participants.isEmpty ? null : _participants.length),
+          playerCount: _participants.isEmpty ? null : _participants.length,
           participants: [
-            for (final participant in _participants)
+            for (final participant in _participants.take(namedRows))
               participant.toParticipant(),
           ],
           photoIds: List<String>.of(_photoIds),
@@ -223,174 +234,198 @@ class _PlayDialogState extends State<PlayDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final playerCount = int.tryParse(_players.text.trim());
+    final title = Text(
+      widget.play == null ? l10n.detailLogPlay : l10n.playEditTitle,
+    );
+    final saveLabel = Text(_saving ? l10n.detailSaving : l10n.detailSavePlay);
+    final onSave = _saving || _photoBusy ? null : _save;
+    final onCancel = _saving || _pickingPhotos
+        ? null
+        : () => Navigator.of(context).pop();
+    final form = Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: _fields(context, l10n),
+      ),
+    );
+    // On phones the form is too long for a dialog, so it fills the screen.
+    final fullScreen = MediaQuery.sizeOf(context).width < 600;
     return PopScope(
       canPop: !_saving && !_pickingPhotos,
-      child: AlertDialog(
-        scrollable: true,
-        title: Text(
-          widget.play == null ? l10n.detailLogPlay : l10n.playEditTitle,
-        ),
-        content: SizedBox(
-          width: 440,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(widget.game.title),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.detailLogPlayHint,
-                  style: Theme.of(context).textTheme.bodySmall,
+      child: fullScreen
+          ? Dialog.fullscreen(
+              child: Scaffold(
+                appBar: AppBar(
+                  leading: IconButton(
+                    onPressed: onCancel,
+                    tooltip: l10n.cancel,
+                    icon: const Icon(Icons.close),
+                  ),
+                  title: title,
+                  actions: [
+                    TextButton(onPressed: onSave, child: saveLabel),
+                    const SizedBox(width: 8),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(l10n.detailPlayDate),
-                const SizedBox(height: 4),
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : _pickDate,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  label: Text(
-                    MaterialLocalizations.of(context).formatFullDate(_date),
+                body: SafeArea(
+                  top: false,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                    child: form,
                   ),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _players,
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailPlayersOptional,
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textInputAction: TextInputAction.next,
-                  validator: _validatePlayerCount,
+              ),
+            )
+          : AlertDialog(
+              scrollable: true,
+              title: title,
+              content: SizedBox(width: 440, child: form),
+              actions: [
+                TextButton(onPressed: onCancel, child: Text(l10n.cancel)),
+                FilledButton.icon(
+                  onPressed: onSave,
+                  icon: const Icon(Icons.check),
+                  label: saveLabel,
                 ),
-                const SizedBox(height: 16),
-                PlayEditorPlayers(
-                  participants: _participants,
-                  enabled: !_saving,
-                  canAdd:
-                      playerCount == null || _participants.length < playerCount,
-                  onAdd: _addParticipant,
-                  onRemove: _removeParticipant,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _duration,
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailDurationOptional,
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textInputAction: TextInputAction.next,
-                  validator: _validateNumber,
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<PlayOutcome>(
-                  initialValue: _outcome,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailOutcomeOptional,
-                  ),
-                  items: PlayOutcome.values.map((outcome) {
-                    return DropdownMenuItem(
-                      value: outcome,
-                      child: Text(playOutcomeLabel(l10n, outcome)),
-                    );
-                  }).toList(),
-                  onChanged: _saving
-                      ? null
-                      : (outcome) {
-                          if (outcome != null) {
-                            setState(() => _outcome = outcome);
-                          }
-                        },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _notes,
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailNotesOptional,
-                    alignLabelWithHint: true,
-                  ),
-                  minLines: 3,
-                  maxLines: 6,
-                  textCapitalization: TextCapitalization.sentences,
-                  keyboardType: TextInputType.multiline,
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.playPhotoSection),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.playPhotoHint,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 8),
-                if (_photoIds.isNotEmpty) ...[
-                  PlayPhotoGallery(
-                    photoIds: _photoIds,
-                    storage: widget.store.photoStorage,
-                    newPhotos: _newPhotos,
-                    onRemove: _saving || _photoBusy ? null : _removePhoto,
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                OutlinedButton.icon(
-                  onPressed: _saving || _photoBusy ? null : () => _pickPhotos(),
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: Text(
-                    _photoBusy ? l10n.playPhotosLoading : l10n.playAddPhotos,
-                  ),
-                ),
-                if (_hasRecoveredPhotos) ...[
-                  const SizedBox(height: 8),
-                  Text(l10n.playRecoveredPhotosHint),
-                  const SizedBox(height: 4),
-                  OutlinedButton.icon(
-                    onPressed: _saving || _photoBusy
-                        ? null
-                        : () => _pickPhotos(recovered: true),
-                    icon: const Icon(Icons.restore),
-                    label: Text(l10n.playAddRecoveredPhotos),
-                  ),
-                ],
-                if (_photoError) ...[
-                  const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      l10n.playPhotoPickError,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-                ],
-                if (_storageError) ...[
-                  const SizedBox(height: 16),
-                  const StorageErrorText(),
-                ],
               ],
             ),
+    );
+  }
+
+  List<Widget> _fields(BuildContext context, AppLocalizations l10n) {
+    final textTheme = Theme.of(context).textTheme;
+    final photosLocked = _saving || _photoBusy;
+    return [
+      Text(widget.game.title, style: textTheme.titleMedium),
+      const SizedBox(height: 4),
+      Text(l10n.detailLogPlayHint, style: textTheme.bodySmall),
+      _SectionTitle(l10n.playSectionWhen),
+      Text(l10n.detailPlayDate),
+      const SizedBox(height: 4),
+      OutlinedButton.icon(
+        onPressed: _saving ? null : _pickDate,
+        icon: const Icon(Icons.calendar_today_outlined),
+        label: Text(MaterialLocalizations.of(context).formatFullDate(_date)),
+      ),
+      const SizedBox(height: 16),
+      TextFormField(
+        controller: _duration,
+        enabled: !_saving,
+        decoration: InputDecoration(labelText: l10n.detailDurationOptional),
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        textInputAction: TextInputAction.next,
+        validator: _validateNumber,
+      ),
+      _SectionTitle(l10n.playSectionPlayers),
+      PlayEditorPlayers(
+        participants: _participants,
+        suggestions: _knownNames,
+        minPlayers: widget.game.minPlayers,
+        maxPlayers: widget.game.maxPlayers,
+        enabled: !_saving,
+        onAdd: _addParticipant,
+        onRemove: _removeParticipant,
+        onCountSelected: _selectPlayerCount,
+      ),
+      _SectionTitle(l10n.playSectionResult),
+      DropdownButtonFormField<PlayOutcome>(
+        initialValue: _outcome,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: l10n.detailOutcomeOptional),
+        items: PlayOutcome.values.map((outcome) {
+          return DropdownMenuItem(
+            value: outcome,
+            child: Text(playOutcomeLabel(l10n, outcome)),
+          );
+        }).toList(),
+        onChanged: _saving
+            ? null
+            : (outcome) {
+                if (outcome != null) {
+                  setState(() => _outcome = outcome);
+                }
+              },
+      ),
+      _SectionTitle(l10n.playSectionNotes),
+      TextFormField(
+        controller: _notes,
+        enabled: !_saving,
+        decoration: InputDecoration(
+          labelText: l10n.detailNotesOptional,
+          alignLabelWithHint: true,
+        ),
+        minLines: 3,
+        maxLines: 6,
+        textCapitalization: TextCapitalization.sentences,
+        keyboardType: TextInputType.multiline,
+      ),
+      const SizedBox(height: 16),
+      if (_photoIds.isNotEmpty) ...[
+        Text(l10n.playPhotoHint, style: textTheme.bodySmall),
+        const SizedBox(height: 8),
+        PlayPhotoGallery(
+          photoIds: _photoIds,
+          storage: widget.store.photoStorage,
+          newPhotos: _newPhotos,
+          onRemove: photosLocked ? null : _removePhoto,
+        ),
+        const SizedBox(height: 8),
+      ],
+      OutlinedButton.icon(
+        onPressed: photosLocked ? null : () => _pickPhotos(),
+        icon: const Icon(Icons.add_photo_alternate_outlined),
+        label: Text(_photoBusy ? l10n.playPhotosLoading : l10n.playAddPhotos),
+      ),
+      if (_hasRecoveredPhotos) ...[
+        const SizedBox(height: 8),
+        Text(l10n.playRecoveredPhotosHint),
+        const SizedBox(height: 4),
+        OutlinedButton.icon(
+          onPressed: photosLocked ? null : () => _pickPhotos(recovered: true),
+          icon: const Icon(Icons.restore),
+          label: Text(l10n.playAddRecoveredPhotos),
+        ),
+      ],
+      if (_photoError) ...[
+        const SizedBox(height: 8),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.playPhotoPickError,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: _saving || _pickingPhotos
-                ? null
-                : () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel),
+      ],
+      if (_storageError) ...[
+        const SizedBox(height: 16),
+        const StorageErrorText(),
+      ],
+    ];
+  }
+}
+
+/// Groups the form into short, scannable parts.
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.primary,
           ),
-          FilledButton.icon(
-            onPressed: _saving || _photoBusy ? null : _save,
-            icon: const Icon(Icons.check),
-            label: Text(_saving ? l10n.detailSaving : l10n.detailSavePlay),
-          ),
-        ],
+        ),
       ),
     );
   }

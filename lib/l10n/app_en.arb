@@ -159,7 +159,6 @@
   "detailPlayHistory": "Play history",
   "detailNoPlays": "No plays logged yet.",
   "detailPlayDate": "Date played",
-  "detailPlayersOptional": "Number of players (optional)",
   "detailDurationOptional": "Duration in minutes (optional)",
   "detailOutcomeOptional": "Outcome (optional)",
   "detailNotesOptional": "Notes (optional)",
@@ -194,18 +193,27 @@
     }
   },
   "playPlayerDetails": "Player details",
-  "playPlayerDetailsHint": "Leave the count blank to use the number of players listed here.",
   "playPlayerNameOptional": "Name (optional)",
-  "playPlayerScoreOptional": "Score (optional)",
   "playPlayerScoreInvalid": "Enter a number, such as 12, -3 or 2.5.",
-  "playPlayerCountTooSmall": "The player count must include all detail rows. Increase it or remove a row.",
-  "playAddPlayerDetails": "Add player details",
-  "playRemovePlayerDetails": "Remove details for player {index}",
-  "@playRemovePlayerDetails": {
+  "playRemovePlayer": "Remove player {index}",
+  "@playRemovePlayer": {
     "placeholders": {
       "index": { "type": "int" }
     }
   },
+  "playAddPlayer": "Add player",
+  "playPlayerScore": "Score",
+  "playPlayerScoreFor": "Score for player {index}",
+  "@playPlayerScoreFor": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playPlayerCountPrompt": "How many played?",
+  "playSectionWhen": "When",
+  "playSectionPlayers": "Players",
+  "playSectionResult": "Result",
+  "playSectionNotes": "Notes and photos",
   "playPhotoSection": "Photos",
   "playPhotoHint": "Tap a photo to enlarge it.",
   "playAddPhotos": "Add photos",
