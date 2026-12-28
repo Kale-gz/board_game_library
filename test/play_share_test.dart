@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_boardgame_app/app.dart';
 import 'package:image/image.dart' as image;
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
@@ -185,7 +186,7 @@ GamePlay _scoredPlay() => GamePlay(
 
 Widget _localizedApp(Widget home) => MaterialApp(
   locale: const Locale('en'),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: home,
 );

@@ -6,6 +6,15 @@ import 'package:my_boardgame_app/services/analytics_service.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/app_update_listener.dart';
 
+/// The app's own strings plus the Flutter, Material and Cupertino strings for
+/// material_ui widgets. The generated AppLocalizations.localizationsDelegates
+/// still lists flutter_localizations' delegates, whose Material and Cupertino
+/// strings material_ui widgets cannot find, so Italian would fail there.
+const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+];
+
 class MeepleShelfApp extends StatefulWidget {
   const MeepleShelfApp({super.key, this.store});
 
@@ -65,7 +74,7 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
               'it' => const Locale('it'),
               _ => null,
             },
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: const [Locale('en'), Locale('it')],
             theme: _theme(Brightness.light),
             darkTheme: _theme(Brightness.dark),
