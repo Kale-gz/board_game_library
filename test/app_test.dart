@@ -207,6 +207,27 @@ void main() {
     expect(find.text('Delete'), findsOneWidget);
   });
 
+  testWidgets('opens the collection when loading is retried', (tester) async {
+    var fail = true;
+    final store = CollectionStore(
+      read: () async {
+        if (fail) throw StateError('test read error');
+        return null;
+      },
+      write: (_) async {},
+      backup: (_) async {},
+    );
+    addTearDown(store.dispose);
+    await tester.pumpWidget(MeepleShelfApp(store: store));
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
+
+    fail = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('My library'), findsOneWidget);
+  });
+
   testWidgets('offers an empty collection when saved data is unreadable', (
     tester,
   ) async {

@@ -27,9 +27,17 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
     super.dispose();
   }
 
+  void _reload() {
+    // A block body: an arrow would return the Future to setState, which
+    // rejects it and skips the rebuild.
+    setState(() {
+      _load = _store.load();
+    });
+  }
+
   Future<bool> _startFresh() async {
     final started = await _store.startFresh();
-    if (started && mounted) setState(() => _load = _store.load());
+    if (started && mounted) _reload();
     return started;
   }
 
@@ -65,10 +73,7 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
                 connectionState: ConnectionState.done,
                 hasError: true,
               ) =>
-                _LoadError(
-                  onRetry: () => setState(() => _load = _store.load()),
-                  onStartFresh: _startFresh,
-                ),
+                _LoadError(onRetry: _reload, onStartFresh: _startFresh),
               AsyncSnapshot(connectionState: ConnectionState.done) =>
                 AppUpdateListener(child: HomePage(store: _store)),
               _ => const Scaffold(
