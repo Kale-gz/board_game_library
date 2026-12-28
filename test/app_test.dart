@@ -146,7 +146,11 @@ void main() {
 
   testWidgets('edits a play from the journal', (tester) async {
     final store = await startApp(tester, const Locale('en'));
-    final play = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    final play = GamePlay(
+      gameId: 'azul',
+      date: DateTime(2025, 10, 11),
+      notes: 'Close game',
+    );
     await store.savePlay(play);
     await tester.pumpAndSettle();
 
@@ -157,6 +161,7 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit play'), findsOneWidget);
+    expect(find.text('Close game'), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Duration in minutes (optional)'),
       '50',
@@ -185,6 +190,21 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(store.plays.single.id, play.id);
+  });
+
+  testWidgets('offers only Delete for unlisted games', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(gameId: 'retired-game', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Plays'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Delete'), findsOneWidget);
   });
 
   testWidgets('offers an empty collection when saved data is unreadable', (

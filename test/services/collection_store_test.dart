@@ -203,7 +203,7 @@ void main() {
     expect(restored.plays.map((play) => play.id).toSet(), ids);
   });
 
-  test('assigns IDs to plays saved before IDs existed', () async {
+  test('gives plays saved before IDs existed stable IDs', () async {
     const legacy =
         '{"version": 1, "owned": [], "fields": {}, "language": "system", '
         '"appearance": "system", "plays": ['
@@ -213,16 +213,21 @@ void main() {
         '{"gameId": "azul", "date": "2025-10-11T00:00:00.000", '
         '"playerCount": null, "durationMinutes": null, '
         '"outcome": "unrecorded", "notes": ""}]}';
-    final store = CollectionStore(
-      read: () async => legacy,
-      write: (_) async {},
-      backup: (_) async {},
-    );
-    addTearDown(store.dispose);
-    await store.load();
-    final ids = store.plays.map((play) => play.id).toSet();
-    expect(ids, hasLength(2));
+    Future<List<String>> loadIds() async {
+      final store = CollectionStore(
+        read: () async => legacy,
+        write: (_) async {},
+        backup: (_) async {},
+      );
+      addTearDown(store.dispose);
+      await store.load();
+      return store.plays.map((play) => play.id).toList();
+    }
+
+    final ids = await loadIds();
+    expect(ids.toSet(), hasLength(2));
     expect(ids, everyElement(isNotEmpty));
+    expect(await loadIds(), ids);
   });
 
   test('editing a play keeps its ID and the newest-first order', () async {
@@ -244,6 +249,61 @@ void main() {
     expect(store.plays.map((play) => play.id), [first.id, second.id]);
     expect(store.plays.first.date, DateTime(2025, 10, 20));
     expect(store.plays.first.notes, 'Rematch');
+  });
+
+  test('editing a play on the same date keeps its place', () async {
+    final store = _inMemoryStore();
+    addTearDown(store.dispose);
+    await store.load();
+    final night = DateTime(2025, 10, 11);
+    for (var i = 0; i < 3; i++) {
+      await store.savePlay(GamePlay(gameId: 'azul', date: night));
+    }
+    final order = store.plays.map((play) => play.id).toList();
+
+    final edited = GamePlay(
+      id: order[1],
+      gameId: 'azul',
+      date: night,
+      notes: 'Close game',
+    );
+    expect(await store.savePlay(edited), isTrue);
+    expect(store.plays.map((play) => play.id), order);
+    expect(store.plays[1].notes, 'Close game');
+  });
+
+  test('restoring a deleted play puts it back in its place', () async {
+    final store = _inMemoryStore();
+    addTearDown(store.dispose);
+    await store.load();
+    final night = DateTime(2025, 10, 11);
+    for (var i = 0; i < 3; i++) {
+      await store.savePlay(GamePlay(gameId: 'azul', date: night));
+    }
+    final order = store.plays.map((play) => play.id).toList();
+    final middle = store.plays[1];
+
+    expect(await store.deletePlay(middle.id), isTrue);
+    expect(await store.restorePlay(middle, 1), isTrue);
+    expect(store.plays.map((play) => play.id), order);
+  });
+
+  test('a restored play falls back to date order when needed', () async {
+    final store = _inMemoryStore();
+    addTearDown(store.dispose);
+    await store.load();
+    final older = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    final newer = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 18));
+    await store.savePlay(older);
+    await store.savePlay(newer);
+
+    final restored = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 20));
+    expect(await store.restorePlay(restored, 2), isTrue);
+    expect(store.plays.map((play) => play.id), [
+      restored.id,
+      newer.id,
+      older.id,
+    ]);
   });
 
   test('a deleted play can be restored with the same ID', () async {

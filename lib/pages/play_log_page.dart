@@ -79,6 +79,7 @@ class PlayLogPage extends StatelessWidget {
         else
           for (final play in plays)
             Padding(
+              key: ValueKey(play.id),
               padding: const EdgeInsets.only(bottom: 8),
               child: Card(
                 clipBehavior: Clip.antiAlias,

@@ -83,14 +83,18 @@ class CollectionStore extends ChangeNotifier {
   }
 
   /// Adds [play], or replaces the saved play with the same [GamePlay.id].
-  /// Plays stay sorted newest first.
+  /// Plays stay sorted newest first; an edit that keeps the date also keeps
+  /// its place among the plays of that day.
   Future<bool> savePlay(GamePlay play) {
     return _save((data) {
-      final plays = data.plays.where((saved) => saved.id != play.id).toList();
-      final position = plays.indexWhere(
-        (older) => !older.date.isAfter(play.date),
-      );
-      plays.insert(position == -1 ? plays.length : position, play);
+      final plays = [...data.plays];
+      final index = plays.indexWhere((saved) => saved.id == play.id);
+      if (index != -1 && plays[index].date.isAtSameMomentAs(play.date)) {
+        plays[index] = play;
+      } else {
+        if (index != -1) plays.removeAt(index);
+        _insertByDate(plays, play);
+      }
       return data.copyWith(plays: plays);
     });
   }
@@ -100,6 +104,33 @@ class CollectionStore extends ChangeNotifier {
       final plays = data.plays.where((play) => play.id != id).toList();
       return data.copyWith(plays: plays);
     });
+  }
+
+  /// Puts a deleted [play] back at its former [index] if that still keeps the
+  /// newest-first order, so Undo restores it exactly where it was.
+  Future<bool> restorePlay(GamePlay play, int index) {
+    return _save((data) {
+      final plays = data.plays.where((saved) => saved.id != play.id).toList();
+      final fits =
+          index >= 0 &&
+          index <= plays.length &&
+          (index == 0 || !plays[index - 1].date.isBefore(play.date)) &&
+          (index == plays.length || !plays[index].date.isAfter(play.date));
+      if (fits) {
+        plays.insert(index, play);
+      } else {
+        _insertByDate(plays, play);
+      }
+      return data.copyWith(plays: plays);
+    });
+  }
+
+  /// Inserts [play] before the first play that is not newer than it.
+  static void _insertByDate(List<GamePlay> plays, GamePlay play) {
+    final position = plays.indexWhere(
+      (older) => !older.date.isAfter(play.date),
+    );
+    plays.insert(position == -1 ? plays.length : position, play);
   }
 
   Future<bool> setFields(String gameId, Map<String, String> fields) {
@@ -185,9 +216,13 @@ class _CollectionData {
     if (json['version'] != 1) {
       throw const FormatException('Unsupported collection version');
     }
-    final plays = (json['plays'] as List<dynamic>)
-        .map((play) => GamePlay.fromJson(play as Map<String, dynamic>))
-        .toList();
+    final plays = [
+      for (final (index, play) in (json['plays'] as List<dynamic>).indexed)
+        GamePlay.fromJson(
+          play as Map<String, dynamic>,
+          fallbackId: 'legacy-$index',
+        ),
+    ];
     return _CollectionData(
       owned: (json['owned'] as List<dynamic>).cast<String>().toSet(),
       plays: plays,

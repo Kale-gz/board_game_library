@@ -193,6 +193,7 @@ class _GameDetailPageState extends State<GameDetailPage> {
                     else
                       ...plays.map(
                         (play) => _PlayHistoryCard(
+                          key: ValueKey(play.id),
                           play: play,
                           game: game,
                           store: widget.store,
@@ -428,6 +429,7 @@ class _GameStatistics extends StatelessWidget {
 
 class _PlayHistoryCard extends StatelessWidget {
   const _PlayHistoryCard({
+    super.key,
     required this.play,
     required this.game,
     required this.store,

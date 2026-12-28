@@ -22,10 +22,11 @@ class GamePlay {
     this.notes = '',
   }) : id = id ?? _newPlayId();
 
-  /// Plays saved before IDs were introduced receive a new ID when loaded.
-  factory GamePlay.fromJson(Map<String, dynamic> json) {
+  /// Plays saved before IDs were introduced use [fallbackId], which must stay
+  /// the same on every load until the next save stores it.
+  factory GamePlay.fromJson(Map<String, dynamic> json, {String? fallbackId}) {
     return GamePlay(
-      id: json['id'] as String?,
+      id: json['id'] as String? ?? fallbackId,
       gameId: json['gameId'] as String,
       date: DateTime.parse(json['date'] as String),
       playerCount: json['playerCount'] as int?,

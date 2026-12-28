@@ -141,7 +141,7 @@
   "playEditTitle": "Modifica partita",
   "playEdit": "Modifica",
   "playDelete": "Elimina",
-  "playOptions": "Opzioni della partita: {date}",
+  "playOptions": "Opzioni partita per {game}, {date}",
   "playDeleted": "Partita eliminata",
   "undo": "Annulla"
 }

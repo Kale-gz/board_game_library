@@ -172,9 +172,12 @@
   "playEditTitle": "Edit play",
   "playEdit": "Edit",
   "playDelete": "Delete",
-  "playOptions": "Options for the play on {date}",
+  "playOptions": "Play options for {game}, {date}",
   "@playOptions": {
     "placeholders": {
+      "game": {
+        "type": "String"
+      },
       "date": {
         "type": "String"
       }

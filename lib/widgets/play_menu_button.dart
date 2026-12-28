@@ -34,6 +34,7 @@ class PlayMenuButton extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     // Screen reader users keep Undo until they dismiss it.
     final persist = MediaQuery.accessibleNavigationOf(context);
+    final index = store.plays.indexWhere((saved) => saved.id == play.id);
     if (!await store.deletePlay(play.id)) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
       return;
@@ -42,10 +43,11 @@ class PlayMenuButton extends StatelessWidget {
       SnackBar(
         content: Text(l10n.playDeleted),
         persist: persist,
+        showCloseIcon: persist,
         action: SnackBarAction(
           label: l10n.undo,
           onPressed: () async {
-            if (!await store.savePlay(play)) {
+            if (!await store.restorePlay(play, index)) {
               messenger.showSnackBar(
                 SnackBar(content: Text(l10n.storageError)),
               );
@@ -62,7 +64,7 @@ class PlayMenuButton extends StatelessWidget {
     final date = MaterialLocalizations.of(context).formatMediumDate(play.date);
     final game = this.game;
     return PopupMenuButton<_PlayAction>(
-      tooltip: l10n.playOptions(date),
+      tooltip: l10n.playOptions(game?.title ?? l10n.unavailableGame, date),
       icon: const Icon(Icons.more_vert),
       onSelected: (action) {
         switch (action) {
