@@ -25,7 +25,7 @@ To create an installable debug APK, run `flutter build apk --debug`. The APK is 
 - Choose **Share** in the same menu to turn a play into a picture: the first photo (or the game's cover), title, date, duration, players and scores, with the app logo. Check the preview, then send or save it from your device's share menu.
 - A game's page shows its history, play count, wins, win rate and recorded time. The win rate uses plays with a recorded outcome. Add custom fields for details such as edition, shelf location or purchase price.
 - The **Plays** tab shows your journal across all games. Tap a play to open its page with everything recorded about it, where you can also edit, share or delete it, or jump to the game.
-- **Settings** lets you change the language, the appearance and the app's main colour. Automatic language selection uses English when the device language is unsupported.
+- **Settings** lets you rename your library (its name heads the home screen) and change the language, the appearance and the app's main colour. Automatic language selection uses English when the device language is unsupported.
 
 The catalogue and its original box illustrations are included with the app. The collection, play history, custom fields and preferences are stored on the device. There is no account or cloud sync.
 

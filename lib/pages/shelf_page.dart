@@ -133,16 +133,6 @@ class _ShelfPageState extends State<ShelfPage> {
     );
     return PageContent(
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.myShelf,
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: colors.primary,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(

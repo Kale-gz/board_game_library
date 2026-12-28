@@ -41,6 +41,9 @@ class CollectionStore extends ChangeNotifier {
   String get language => _data.language;
   String get appearance => _data.appearance;
   ThemeColor get themeColor => _data.themeColor;
+
+  /// The name the user gave their library, or empty for the default name.
+  String get libraryName => _data.libraryName;
   List<GamePlay> get plays => List.unmodifiable(_data.plays);
 
   Future<void> load() async {
@@ -219,6 +222,10 @@ class CollectionStore extends ChangeNotifier {
   Future<bool> setThemeColor(ThemeColor color) =>
       _save((data) => data.copyWith(themeColor: color));
 
+  /// Saves the library's name; an empty name restores the default.
+  Future<bool> setLibraryName(String name) =>
+      _save((data) => data.copyWith(libraryName: name.trim()));
+
   Future<bool> _save(
     _CollectionData Function(_CollectionData) update, {
     Map<String, Uint8List> newPhotos = const {},
@@ -289,6 +296,7 @@ class _CollectionData {
     this.language = 'system',
     this.appearance = 'system',
     this.themeColor = ThemeColor.terracotta,
+    this.libraryName = '',
   });
 
   factory _CollectionData.fromJson(Map<String, dynamic> json) {
@@ -315,6 +323,11 @@ class _CollectionData {
       appearance: json['appearance'] as String,
       // Optional: collections saved before colours existed use the default.
       themeColor: ThemeColor.fromName(json['themeColor']),
+      // Optional: collections saved before naming use the default name.
+      libraryName: switch (json['libraryName']) {
+        final String name => name,
+        _ => '',
+      },
     );
   }
 
@@ -324,6 +337,7 @@ class _CollectionData {
   final String language;
   final String appearance;
   final ThemeColor themeColor;
+  final String libraryName;
 
   Set<String> get photoIds => {for (final play in plays) ...play.photoIds};
 
@@ -334,6 +348,7 @@ class _CollectionData {
     String? language,
     String? appearance,
     ThemeColor? themeColor,
+    String? libraryName,
   }) => _CollectionData(
     owned: owned ?? this.owned,
     plays: plays ?? this.plays,
@@ -341,6 +356,7 @@ class _CollectionData {
     language: language ?? this.language,
     appearance: appearance ?? this.appearance,
     themeColor: themeColor ?? this.themeColor,
+    libraryName: libraryName ?? this.libraryName,
   );
 
   Map<String, Object> toJson() => {
@@ -351,5 +367,6 @@ class _CollectionData {
     'language': language,
     'appearance': appearance,
     'themeColor': themeColor.name,
+    'libraryName': libraryName,
   };
 }

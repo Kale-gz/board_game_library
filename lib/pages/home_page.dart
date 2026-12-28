@@ -96,12 +96,17 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(width: 10),
             Flexible(
-              child: Text(
-                l10n.appTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+              // The bar sits outside the part of the page that follows the
+              // store, so the name listens itself and updates after a rename.
+              child: ListenableBuilder(
+                listenable: store,
+                builder: (context, _) => Text(
+                  store.libraryName.isEmpty ? l10n.myShelf : store.libraryName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: colors.primary,
+                  ),
                 ),
               ),
             ),

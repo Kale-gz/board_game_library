@@ -5,6 +5,13 @@
   "catalogue": "Catalogo",
   "playLog": "Partite",
   "settings": "Impostazioni",
+  "libraryName": "Nome della libreria",
+  "libraryNameHelper": "Lascia vuoto per usare “{defaultName}”.",
+  "@libraryNameHelper": {
+    "placeholders": {
+      "defaultName": { "type": "String" }
+    }
+  },
   "myShelf": "La mia libreria",
   "shelfCount": "{count, plural, =0{Nessun gioco in libreria} =1{1 gioco in libreria} other{{count} giochi in libreria}}",
   "emptyShelf": "C’è posto per il tuo primo gioco",

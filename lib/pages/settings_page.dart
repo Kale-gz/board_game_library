@@ -29,6 +29,16 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  Future<void> _editLibraryName() async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) =>
+          _LibraryNameDialog(initial: widget.store.libraryName),
+    );
+    if (!mounted) return;
+    await _change(name, widget.store.setLibraryName);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -38,6 +48,11 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(title: Text(l10n.settings)),
       body: PageContent(
         children: [
+          _LibraryNameField(
+            name: store.libraryName.isEmpty ? l10n.myShelf : store.libraryName,
+            onEdit: _saving ? null : _editLibraryName,
+          ),
+          const SizedBox(height: 20),
           _SettingSelect(
             label: l10n.language,
             value: store.language,
@@ -167,6 +182,83 @@ class _ColorChoice extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Shows the library's name, as on the home screen, and opens the editor.
+class _LibraryNameField extends StatelessWidget {
+  const _LibraryNameField({required this.name, required this.onEdit});
+
+  final String name;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return InkWell(
+      onTap: onEdit,
+      borderRadius: BorderRadius.circular(16),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: l10n.libraryName,
+          prefixIcon: const Icon(Icons.label_outline),
+          suffixIcon: const Icon(Icons.edit_outlined),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+    );
+  }
+}
+
+/// Edits the library's name. Closes with the new name, which may be empty to
+/// restore the default, or with nothing when cancelled.
+class _LibraryNameDialog extends StatefulWidget {
+  const _LibraryNameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_LibraryNameDialog> createState() => _LibraryNameDialogState();
+}
+
+class _LibraryNameDialogState extends State<_LibraryNameDialog> {
+  late final _name = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.of(context).pop(_name.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.libraryName),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 40,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _save(),
+        decoration: InputDecoration(
+          hintText: l10n.myShelf,
+          helperText: l10n.libraryNameHelper(l10n.myShelf),
+          helperMaxLines: 2,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
+      ],
     );
   }
 }

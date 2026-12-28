@@ -337,6 +337,29 @@ void main() {
     expect(store.ownedIds, ['catan', 'azul', 'codenames']);
   });
 
+  test('remembers the library name', () async {
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await store.load();
+    // Empty means the app's default, translated name.
+    expect(store.libraryName, isEmpty);
+    expect(await store.setLibraryName('  Casa Rossi  '), isTrue);
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.libraryName, 'Casa Rossi');
+  });
+
   test('remembers the chosen main colour', () async {
     String? saved;
     CollectionStore open() => CollectionStore(

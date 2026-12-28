@@ -5,6 +5,13 @@
   "catalogue": "Catalogue",
   "playLog": "Plays",
   "settings": "Settings",
+  "libraryName": "Library name",
+  "libraryNameHelper": "Leave it empty to use “{defaultName}”.",
+  "@libraryNameHelper": {
+    "placeholders": {
+      "defaultName": { "type": "String" }
+    }
+  },
   "myShelf": "My shelf",
   "shelfCount": "{count, plural, =0{No games on your shelf} =1{1 game on your shelf} other{{count} games on your shelf}}",
   "emptyShelf": "Room for your first game",

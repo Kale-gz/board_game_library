@@ -552,7 +552,7 @@ void main() {
     expect(find.text('Play journal'), findsOneWidget);
     await tester.tap(find.byTooltip('Shelf'));
     await tester.pumpAndSettle();
-    expect(find.text('My shelf'), findsOneWidget);
+    expect(find.text('No games on your shelf'), findsOneWidget);
   });
 
   testWidgets('logs a play from the toolbar button', (tester) async {
@@ -566,6 +566,24 @@ void main() {
     await tester.tap(find.text('Save play'));
     await tester.pumpAndSettle();
     expect(store.playsFor('azul'), hasLength(1));
+  });
+
+  testWidgets('renames the library from Settings', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Library name'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Casa Rossi');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.libraryName, 'Casa Rossi');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Casa Rossi'), findsOneWidget);
+    expect(find.text('My shelf'), findsNothing);
   });
 
   testWidgets('opens the collection when loading is retried', (tester) async {
