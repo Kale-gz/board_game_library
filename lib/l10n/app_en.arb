@@ -29,6 +29,12 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
+  "themeColor": "Main colour",
+  "themeColorTerracotta": "Terracotta",
+  "themeColorForest": "Forest",
+  "themeColorOcean": "Ocean",
+  "themeColorPlum": "Plum",
+  "themeColorSlate": "Slate",
   "localData": "Your collection and plays are saved on this device.",
   "loadError": "Your saved collection could not be opened.",
   "loadErrorStartFresh": "Start with an empty collection",
@@ -217,6 +223,10 @@
   "playShare": "Share",
   "playShareTitle": "Share result",
   "playShareError": "Could not create the image. Please try again.",
+  "playDetailTitle": "Play details",
+  "playOpenGame": "Open game page",
+  "playNotes": "Notes",
+  "playDeletedNotice": "This play has been deleted.",
   "playShareMorePlayers": "+{count} more",
   "@playShareMorePlayers": {
     "placeholders": {

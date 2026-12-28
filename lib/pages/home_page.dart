@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
+import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/pages/catalogue_page.dart';
 import 'package:my_boardgame_app/pages/game_detail_page.dart';
+import 'package:my_boardgame_app/pages/play_detail_page.dart';
 import 'package:my_boardgame_app/pages/play_log_page.dart';
 import 'package:my_boardgame_app/pages/settings_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
@@ -33,6 +35,16 @@ class _HomePageState extends State<HomePage> {
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: 'game_detail'),
         builder: (context) => GameDetailPage(game: game, store: widget.store),
+      ),
+    );
+  }
+
+  void _openPlay(GamePlay play) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'play_detail'),
+        builder: (context) => PlayDetailPage(play: play, store: widget.store),
       ),
     );
   }
@@ -107,7 +119,7 @@ class _HomePageState extends State<HomePage> {
               PlayLogPage(
                 store: store,
                 onBrowse: () => _select(1),
-                onGame: _openGame,
+                onPlay: _openPlay,
               ),
             ],
           );

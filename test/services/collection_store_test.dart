@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 
 void main() {
@@ -319,6 +320,44 @@ void main() {
     expect(store.plays.map((play) => play.id), [second.id]);
     expect(await store.savePlay(first), isTrue);
     expect(store.plays.map((play) => play.id), [second.id, first.id]);
+  });
+
+  test('remembers the chosen main colour', () async {
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await store.load();
+    expect(store.themeColor, ThemeColor.terracotta);
+    expect(await store.setThemeColor(ThemeColor.ocean), isTrue);
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.themeColor, ThemeColor.ocean);
+  });
+
+  test('falls back to the default colour', () async {
+    for (final colour in ['', ', "themeColor": "neon"']) {
+      final saved =
+          '{"version": 1, "owned": [], "plays": [], "fields": {}, '
+          '"language": "system", "appearance": "system"$colour}';
+      final store = CollectionStore(
+        read: () async => saved,
+        write: (_) async {},
+        backup: (_) async {},
+      );
+      addTearDown(store.dispose);
+      await store.load();
+      expect(store.themeColor, ThemeColor.terracotta);
+    }
   });
 }
 

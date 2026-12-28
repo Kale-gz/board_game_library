@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_boardgame_app/app.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 
 void main() {
@@ -21,6 +24,14 @@ void main() {
     await tester.pumpWidget(MeepleShelfApp(store: store));
     await tester.pumpAndSettle();
     return store;
+  }
+
+  /// Opens the Plays tab and taps the play listed under [title].
+  Future<void> openPlay(WidgetTester tester, String title) async {
+    await tester.tap(find.text('Plays'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
   }
 
   testWidgets('uses English on an unsupported device language', (tester) async {
@@ -222,6 +233,182 @@ void main() {
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
     expect(find.text('Share result'), findsOneWidget);
+  });
+
+  testWidgets('opens a play from the journal with all its details', (
+    tester,
+  ) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(
+        gameId: 'azul',
+        date: DateTime(2025, 10, 11),
+        durationMinutes: 45,
+        notes: 'Close game',
+        participants: const [PlayParticipant(name: 'Ada', score: 87)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await openPlay(tester, 'Azul');
+    expect(find.text('Play details'), findsOneWidget);
+    expect(find.text('45 min'), findsOneWidget);
+    expect(find.text('Close game'), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
+  });
+
+  testWidgets('edits a play from its page', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+    await openPlay(tester, 'Azul');
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Duration in minutes (optional)'),
+      '50',
+    );
+    await tester.tap(find.text('Save play'));
+    await tester.pumpAndSettle();
+    expect(store.plays.single.durationMinutes, 50);
+    expect(find.text('50 min'), findsOneWidget);
+  });
+
+  testWidgets('deletes a play from its page and offers undo', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    final play = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    await store.savePlay(play);
+    await tester.pumpAndSettle();
+    await openPlay(tester, 'Azul');
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Play details'), findsNothing);
+    expect(store.plays, isEmpty);
+    expect(find.text('Play deleted'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.plays.single.id, play.id);
+  });
+
+  testWidgets('shares a play and opens its game from the play page', (
+    tester,
+  ) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+    await openPlay(tester, 'Azul');
+
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share result'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open game page'));
+    await tester.pumpAndSettle();
+    expect(find.text('Game details'), findsOneWidget);
+  });
+
+  testWidgets('offers only Delete on the page of an unlisted game', (
+    tester,
+  ) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(gameId: 'retired-game', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+    await openPlay(tester, 'Game no longer in the catalogue');
+
+    expect(find.text('Play details'), findsOneWidget);
+    expect(find.byTooltip('Edit'), findsNothing);
+    expect(find.byTooltip('Share'), findsNothing);
+    expect(find.byTooltip('Delete'), findsOneWidget);
+  });
+
+  testWidgets('changes the main colour from Settings', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    var app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme?.colorScheme.primary, const Color(0xFF91472F));
+    expect(app.darkTheme?.colorScheme.primary, const Color(0xFFFFB59B));
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ocean'));
+    await tester.pumpAndSettle();
+
+    expect(store.themeColor, ThemeColor.ocean);
+    app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(
+      app.theme?.colorScheme.primary,
+      ColorScheme.fromSeed(seedColor: ThemeColor.ocean.seed).primary,
+    );
+  });
+
+  testWidgets('notices a play deleted from the game page', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+    await openPlay(tester, 'Azul');
+    await tester.tap(find.text('Open game page'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.byIcon(Icons.more_vert), 200);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('This play has been deleted.'), findsOneWidget);
+    expect(find.byTooltip('Edit'), findsNothing);
+    expect(find.byTooltip('Share'), findsNothing);
+    expect(find.byTooltip('Delete'), findsNothing);
+  });
+
+  testWidgets('ignores a second delete while the first is saving', (
+    tester,
+  ) async {
+    var slow = false;
+    final saving = Completer<void>();
+    String? data;
+    final store = CollectionStore(
+      read: () async => data,
+      write: (value) async {
+        if (slow) await saving.future;
+        data = value;
+      },
+      backup: (_) async {},
+    );
+    addTearDown(store.dispose);
+    await tester.pumpWidget(MeepleShelfApp(store: store));
+    await tester.pumpAndSettle();
+    await store.savePlay(
+      GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+    await openPlay(tester, 'Azul');
+
+    slow = true;
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pump();
+    saving.complete();
+    await tester.pumpAndSettle();
+
+    expect(store.plays, isEmpty);
+    expect(find.text('Play journal'), findsOneWidget);
+    expect(find.text('Play deleted'), findsOneWidget);
   });
 
   testWidgets('opens the collection when loading is retried', (tester) async {

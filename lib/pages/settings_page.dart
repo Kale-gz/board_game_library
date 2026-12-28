@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
+import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/page_content.dart';
 
@@ -15,10 +16,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool _saving = false;
 
-  Future<void> _change(
-    String? value,
-    Future<bool> Function(String) update,
-  ) async {
+  Future<void> _change<T>(T? value, Future<bool> Function(T) update) async {
     if (value == null || _saving) return;
     setState(() => _saving = true);
     final saved = await update(value);
@@ -68,6 +66,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 : (value) => _change(value, store.setAppearance),
           ),
           const SizedBox(height: 20),
+          _ColorChoice(
+            selected: store.themeColor,
+            onSelected: _saving
+                ? null
+                : (color) => _change(color, store.setThemeColor),
+          ),
+          const SizedBox(height: 20),
           Text(
             l10n.localData,
             style: Theme.of(
@@ -114,6 +119,53 @@ class _SettingSelect extends StatelessWidget {
               DropdownMenuItem(value: entry.key, child: Text(entry.value)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+String _colorName(AppLocalizations l10n, ThemeColor color) => switch (color) {
+  ThemeColor.terracotta => l10n.themeColorTerracotta,
+  ThemeColor.forest => l10n.themeColorForest,
+  ThemeColor.ocean => l10n.themeColorOcean,
+  ThemeColor.plum => l10n.themeColorPlum,
+  ThemeColor.slate => l10n.themeColorSlate,
+};
+
+/// The main colour, shown as named swatches so it is clear before choosing.
+class _ColorChoice extends StatelessWidget {
+  const _ColorChoice({required this.selected, required this.onSelected});
+
+  final ThemeColor selected;
+  final ValueChanged<ThemeColor>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onSelected = this.onSelected;
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: l10n.themeColor,
+        prefixIcon: const Icon(Icons.format_paint_outlined),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final color in ThemeColor.values)
+            ChoiceChip(
+              avatar: CircleAvatar(backgroundColor: color.seed),
+              label: Text(_colorName(l10n, color)),
+              selected: color == selected,
+              // Tapping the current colour again changes nothing.
+              onSelected: onSelected == null
+                  ? null
+                  : (_) {
+                      if (color != selected) onSelected(color);
+                    },
+            ),
+        ],
       ),
     );
   }

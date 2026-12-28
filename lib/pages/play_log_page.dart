@@ -9,19 +9,19 @@ import 'package:my_boardgame_app/widgets/page_content.dart';
 import 'package:my_boardgame_app/widgets/play_menu_button.dart';
 import 'package:my_boardgame_app/widgets/play_recorded_details.dart';
 
-final _gamesById = {for (final game in boardGameCatalogue) game.id: game};
-
 class PlayLogPage extends StatelessWidget {
   const PlayLogPage({
     super.key,
     required this.store,
     required this.onBrowse,
-    required this.onGame,
+    required this.onPlay,
   });
 
   final CollectionStore store;
   final VoidCallback onBrowse;
-  final ValueChanged<BoardGame> onGame;
+
+  /// Opens the page of a play.
+  final ValueChanged<GamePlay> onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +86,9 @@ class PlayLogPage extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: _PlayLogTile(
                   play: play,
-                  game: _gamesById[play.gameId],
+                  game: catalogueGameById(play.gameId),
                   store: store,
-                  onGame: onGame,
+                  onTap: () => onPlay(play),
                 ),
               ),
             ),
@@ -102,13 +102,13 @@ class _PlayLogTile extends StatelessWidget {
     required this.play,
     required this.game,
     required this.store,
-    required this.onGame,
+    required this.onTap,
   });
 
   final GamePlay play;
   final BoardGame? game;
   final CollectionStore store;
-  final ValueChanged<BoardGame> onGame;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -116,28 +116,31 @@ class _PlayLogTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final date = MaterialLocalizations.of(context).formatMediumDate(play.date);
     final playerCount = play.playerCount;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          onTap: game == null ? null : () => onGame(game),
-          leading: game == null
-              ? const Icon(Icons.casino_outlined)
-              : SizedBox.square(dimension: 44, child: GameCover(game: game)),
-          title: Text(game?.title ?? l10n.unavailableGame),
-          subtitle: Text(
-            playerCount == null
-                ? date
-                : '$date · ${l10n.detailPlayerCount(playerCount)}',
+    // The whole card opens the play; photos and the menu keep their own taps.
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: game == null
+                ? const Icon(Icons.casino_outlined)
+                : SizedBox.square(dimension: 44, child: GameCover(game: game)),
+            title: Text(game?.title ?? l10n.unavailableGame),
+            subtitle: Text(
+              playerCount == null
+                  ? date
+                  : '$date · ${l10n.detailPlayerCount(playerCount)}',
+            ),
+            trailing: PlayMenuButton(play: play, game: game, store: store),
           ),
-          trailing: PlayMenuButton(play: play, game: game, store: store),
-        ),
-        PlayRecordedDetails(
-          play: play,
-          photoStorage: store.photoStorage,
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-        ),
-      ],
+          PlayRecordedDetails(
+            play: play,
+            photoStorage: store.photoStorage,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
+import 'package:my_boardgame_app/widgets/icon_fact.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
 import 'package:my_boardgame_app/widgets/play_menu_button.dart';
 import 'package:my_boardgame_app/widgets/play_recorded_details.dart';
@@ -237,17 +238,17 @@ class _GameSummary extends StatelessWidget {
           spacing: 16,
           runSpacing: 12,
           children: [
-            _Fact(
+            IconFact(
               icon: Icons.calendar_today_outlined,
               text: l10n.detailPublished(game.year),
             ),
-            _Fact(
+            IconFact(
               icon: Icons.people_outline,
               text: game.minPlayers == game.maxPlayers
                   ? l10n.detailPlayerCount(game.minPlayers)
                   : l10n.detailPlayerRange(game.minPlayers, game.maxPlayers),
             ),
-            _Fact(
+            IconFact(
               icon: Icons.schedule,
               text: l10n.detailMinutes(game.playMinutes),
             ),
@@ -287,23 +288,6 @@ class _GameSummary extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
-      const SizedBox(width: 6),
-      Flexible(child: Text(text)),
-    ],
-  );
 }
 
 class _SectionHeading extends StatelessWidget {
@@ -467,17 +451,17 @@ class _PlayHistoryCard extends StatelessWidget {
               spacing: 16,
               runSpacing: 10,
               children: [
-                _Fact(
+                IconFact(
                   icon: Icons.flag_outlined,
                   text: playOutcomeLabel(l10n, play.outcome),
                 ),
                 if (play.playerCount != null)
-                  _Fact(
+                  IconFact(
                     icon: Icons.people_outline,
                     text: l10n.detailPlayerCount(play.playerCount!),
                   ),
                 if (play.durationMinutes != null)
-                  _Fact(
+                  IconFact(
                     icon: Icons.schedule,
                     text: l10n.detailMinutes(play.durationMinutes!),
                   ),

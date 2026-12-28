@@ -228,3 +228,8 @@ const List<BoardGame> boardGameCatalogue = [
     aliases: ['Apertura alare'],
   ),
 ];
+
+final _catalogueById = {for (final game in boardGameCatalogue) game.id: game};
+
+/// The catalogue game with [id], or null if it is no longer listed.
+BoardGame? catalogueGameById(String id) => _catalogueById[id];

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,6 +40,7 @@ class CollectionStore extends ChangeNotifier {
 
   String get language => _data.language;
   String get appearance => _data.appearance;
+  ThemeColor get themeColor => _data.themeColor;
   List<GamePlay> get plays => List.unmodifiable(_data.plays);
 
   Future<void> load() async {
@@ -201,6 +203,9 @@ class CollectionStore extends ChangeNotifier {
   Future<bool> setAppearance(String appearance) =>
       _save((data) => data.copyWith(appearance: appearance));
 
+  Future<bool> setThemeColor(ThemeColor color) =>
+      _save((data) => data.copyWith(themeColor: color));
+
   Future<bool> _save(
     _CollectionData Function(_CollectionData) update, {
     Map<String, Uint8List> newPhotos = const {},
@@ -270,6 +275,7 @@ class _CollectionData {
     this.fields = const {},
     this.language = 'system',
     this.appearance = 'system',
+    this.themeColor = ThemeColor.terracotta,
   });
 
   factory _CollectionData.fromJson(Map<String, dynamic> json) {
@@ -294,6 +300,8 @@ class _CollectionData {
       ),
       language: json['language'] as String,
       appearance: json['appearance'] as String,
+      // Optional: collections saved before colours existed use the default.
+      themeColor: ThemeColor.fromName(json['themeColor']),
     );
   }
 
@@ -302,6 +310,7 @@ class _CollectionData {
   final Map<String, Map<String, String>> fields;
   final String language;
   final String appearance;
+  final ThemeColor themeColor;
 
   Set<String> get photoIds => {for (final play in plays) ...play.photoIds};
 
@@ -311,12 +320,14 @@ class _CollectionData {
     Map<String, Map<String, String>>? fields,
     String? language,
     String? appearance,
+    ThemeColor? themeColor,
   }) => _CollectionData(
     owned: owned ?? this.owned,
     plays: plays ?? this.plays,
     fields: fields ?? this.fields,
     language: language ?? this.language,
     appearance: appearance ?? this.appearance,
+    themeColor: themeColor ?? this.themeColor,
   );
 
   Map<String, Object> toJson() => {
@@ -326,5 +337,6 @@ class _CollectionData {
     'fields': fields,
     'language': language,
     'appearance': appearance,
+    'themeColor': themeColor.name,
   };
 }

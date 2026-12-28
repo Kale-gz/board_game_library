@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
+import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/pages/home_page.dart';
 import 'package:my_boardgame_app/services/analytics_service.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
@@ -18,8 +19,7 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
   late final _store = widget.store ?? CollectionStore.local();
   late Future<void> _load = _store.load();
   final _analyticsObserver = AnalyticsService.observer;
-  final _light = _shelfTheme(Brightness.light);
-  final _dark = _shelfTheme(Brightness.dark);
+  final _themes = <(ThemeColor, Brightness), ThemeData>{};
 
   @override
   void dispose() {
@@ -33,6 +33,15 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
     setState(() {
       _load = _store.load();
     });
+  }
+
+  /// Themes are cached so rebuilding the app reuses the same instances.
+  ThemeData _theme(Brightness brightness) {
+    final color = _store.themeColor;
+    return _themes.putIfAbsent(
+      (color, brightness),
+      () => _shelfTheme(color, brightness),
+    );
   }
 
   Future<bool> _startFresh() async {
@@ -58,8 +67,8 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
             },
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: const [Locale('en'), Locale('it')],
-            theme: _light,
-            darkTheme: _dark,
+            theme: _theme(Brightness.light),
+            darkTheme: _theme(Brightness.dark),
             themeMode: switch (_store.appearance) {
               'light' => ThemeMode.light,
               'dark' => ThemeMode.dark,
@@ -148,45 +157,44 @@ class _LoadError extends StatelessWidget {
   }
 }
 
-ThemeData _shelfTheme(Brightness brightness) {
+/// The default terracotta keeps its hand-tuned warm palette; other colours use
+/// the palette Material generates from their seed.
+ColorScheme _colorScheme(ThemeColor color, Brightness brightness) {
+  final generated = ColorScheme.fromSeed(
+    seedColor: color.seed,
+    brightness: brightness,
+  );
+  if (color != ThemeColor.terracotta) return generated;
   final dark = brightness == Brightness.dark;
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: const Color(0xFF91472F),
-        brightness: brightness,
-      ).copyWith(
-        primary: dark ? const Color(0xFFFFB59B) : const Color(0xFF91472F),
-        onPrimary: dark ? const Color(0xFF4A2315) : const Color(0xFFFFFAF5),
-        primaryContainer: dark
-            ? const Color(0xFF603725)
-            : const Color(0xFFF6DED1),
-        onPrimaryContainer: dark
-            ? const Color(0xFFFFDBCC)
-            : const Color(0xFF572A19),
-        secondaryContainer: dark
-            ? const Color(0xFF344631)
-            : const Color(0xFFE3EAD7),
-        onSecondaryContainer: dark
-            ? const Color(0xFFE4EED9)
-            : const Color(0xFF32432C),
-        surface: dark ? const Color(0xFF231C19) : const Color(0xFFFBF5EC),
-        onSurface: dark ? const Color(0xFFF6E8DC) : const Color(0xFF342821),
-        onSurfaceVariant: dark
-            ? const Color(0xFFD6C0B2)
-            : const Color(0xFF68564B),
-        surfaceContainer: dark
-            ? const Color(0xFF302520)
-            : const Color(0xFFF4E9DB),
-        surfaceContainerLow: dark
-            ? const Color(0xFF2B221E)
-            : const Color(0xFFFFFAF4),
-        surfaceContainerHighest: dark
-            ? const Color(0xFF493A31)
-            : const Color(0xFFEFE0D2),
-        outlineVariant: dark
-            ? const Color(0xFF5A483D)
-            : const Color(0xFFE4D5C6),
-      );
+  return generated.copyWith(
+    primary: dark ? const Color(0xFFFFB59B) : const Color(0xFF91472F),
+    onPrimary: dark ? const Color(0xFF4A2315) : const Color(0xFFFFFAF5),
+    primaryContainer: dark ? const Color(0xFF603725) : const Color(0xFFF6DED1),
+    onPrimaryContainer: dark
+        ? const Color(0xFFFFDBCC)
+        : const Color(0xFF572A19),
+    secondaryContainer: dark
+        ? const Color(0xFF344631)
+        : const Color(0xFFE3EAD7),
+    onSecondaryContainer: dark
+        ? const Color(0xFFE4EED9)
+        : const Color(0xFF32432C),
+    surface: dark ? const Color(0xFF231C19) : const Color(0xFFFBF5EC),
+    onSurface: dark ? const Color(0xFFF6E8DC) : const Color(0xFF342821),
+    onSurfaceVariant: dark ? const Color(0xFFD6C0B2) : const Color(0xFF68564B),
+    surfaceContainer: dark ? const Color(0xFF302520) : const Color(0xFFF4E9DB),
+    surfaceContainerLow: dark
+        ? const Color(0xFF2B221E)
+        : const Color(0xFFFFFAF4),
+    surfaceContainerHighest: dark
+        ? const Color(0xFF493A31)
+        : const Color(0xFFEFE0D2),
+    outlineVariant: dark ? const Color(0xFF5A483D) : const Color(0xFFE4D5C6),
+  );
+}
+
+ThemeData _shelfTheme(ThemeColor color, Brightness brightness) {
+  final scheme = _colorScheme(color, brightness);
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   TextStyle? heading(TextStyle? style) => style?.copyWith(
     fontFamily: 'serif',

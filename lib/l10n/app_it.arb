@@ -29,6 +29,12 @@
   "themeSystem": "Sistema",
   "themeLight": "Chiaro",
   "themeDark": "Scuro",
+  "themeColor": "Colore principale",
+  "themeColorTerracotta": "Terracotta",
+  "themeColorForest": "Bosco",
+  "themeColorOcean": "Oceano",
+  "themeColorPlum": "Prugna",
+  "themeColorSlate": "Ardesia",
   "localData": "La raccolta e le partite vengono salvate su questo dispositivo.",
   "loadError": "Impossibile aprire la raccolta salvata.",
   "loadErrorStartFresh": "Inizia con una raccolta vuota",
@@ -176,6 +182,10 @@
   "playShare": "Condividi",
   "playShareTitle": "Condividi il risultato",
   "playShareError": "Impossibile creare l’immagine. Riprova.",
+  "playDetailTitle": "Dettagli della partita",
+  "playOpenGame": "Apri la pagina del gioco",
+  "playNotes": "Note",
+  "playDeletedNotice": "Questa partita è stata eliminata.",
   "playShareMorePlayers": "+{count} altri",
   "@playShareMorePlayers": {
     "placeholders": {

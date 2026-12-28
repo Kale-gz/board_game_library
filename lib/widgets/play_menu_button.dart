@@ -3,8 +3,7 @@ import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
-import 'package:my_boardgame_app/widgets/play_dialog.dart';
-import 'package:my_boardgame_app/widgets/play_share_preview.dart';
+import 'package:my_boardgame_app/widgets/play_actions.dart';
 
 enum _PlayAction { edit, share, delete }
 
@@ -22,63 +21,6 @@ class PlayMenuButton extends StatelessWidget {
   final BoardGame? game;
   final CollectionStore store;
 
-  void _edit(BuildContext context, BoardGame game) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => PlayDialog(game: game, store: store, play: play),
-    );
-  }
-
-  void _share(BuildContext context, BoardGame game) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => PlaySharePreview(
-        game: game,
-        play: play,
-        photoStorage: store.photoStorage,
-      ),
-    );
-  }
-
-  Future<void> _delete(BuildContext context) async {
-    // Captured first: deleting the play removes this button from the tree.
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    // Screen reader users keep Undo until they dismiss it.
-    final persist = MediaQuery.accessibleNavigationOf(context);
-    final index = store.plays.indexWhere((saved) => saved.id == play.id);
-    if (!await store.deletePlay(play.id)) {
-      if (messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
-      }
-      return;
-    }
-    if (!messenger.mounted) {
-      await store.discardUnreferencedPhotos(play.photoIds);
-      return;
-    }
-    final snackbar = messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.playDeleted),
-        persist: persist,
-        showCloseIcon: persist,
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            if (!await store.restorePlay(play, index) && messenger.mounted) {
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.storageError)),
-              );
-            }
-          },
-        ),
-      ),
-    );
-    if (await snackbar.closed != SnackBarClosedReason.action) {
-      await store.discardUnreferencedPhotos(play.photoIds);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -90,11 +32,15 @@ class PlayMenuButton extends StatelessWidget {
       onSelected: (action) {
         switch (action) {
           case _PlayAction.edit:
-            if (game != null) _edit(context, game);
+            if (game != null) {
+              editPlay(context, game: game, play: play, store: store);
+            }
           case _PlayAction.share:
-            if (game != null) _share(context, game);
+            if (game != null) {
+              sharePlay(context, game: game, play: play, store: store);
+            }
           case _PlayAction.delete:
-            _delete(context);
+            deletePlayWithUndo(context, play: play, store: store);
         }
       },
       itemBuilder: (context) => [
