@@ -78,9 +78,8 @@ class _ShelfTonightSheetState extends State<ShelfTonightSheet> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(
-                    const ShelfFilter(),
-                  ),
+                  onPressed: () =>
+                      Navigator.of(context).pop(const ShelfFilter()),
                   child: Text(l10n.shelfTonightClear),
                 ),
                 const SizedBox(width: 8),

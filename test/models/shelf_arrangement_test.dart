@@ -36,9 +36,8 @@ void main() {
   });
 
   test('keeps only the games that fit tonight', () {
-    List<String> fitting(ShelfFilter filter) => ids(
-      arrangeShelf(owned: owned, sort: ShelfSort.title, filter: filter),
-    );
+    List<String> fitting(ShelfFilter filter) =>
+        ids(arrangeShelf(owned: owned, sort: ShelfSort.title, filter: filter));
 
     expect(fitting(const ShelfFilter(players: 2)), ['azul', 'codenames']);
     expect(fitting(const ShelfFilter(minutes: 45)), ['azul', 'codenames']);

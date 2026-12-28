@@ -65,9 +65,7 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
 
     return Padding(
       // Keeps the search field above the keyboard.
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * .8,
