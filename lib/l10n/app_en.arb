@@ -1,0 +1,168 @@
+{
+  "@@locale": "en",
+  "appTitle": "Meeple Shelf",
+  "shelf": "Shelf",
+  "catalogue": "Catalogue",
+  "playLog": "Plays",
+  "settings": "Settings",
+  "myShelf": "My library",
+  "shelfCount": "{count, plural, =0{No games on your shelf} =1{1 game on your shelf} other{{count} games on your shelf}}",
+  "emptyShelf": "Room for your first game",
+  "emptyShelfBody": "Find a game you own and add it to your shelf.",
+  "browseCatalogue": "Browse the catalogue",
+  "searchGames": "Search by game title",
+  "clearSearch": "Clear search",
+  "noSearchResults": "No games match your search.",
+  "catalogueCount": "{count, plural, =1{1 game} other{{count} games}}",
+  "catalogueFacts": "{players} players · {minutes} min",
+  "onYourShelf": "On your shelf",
+  "playLogTitle": "Play journal",
+  "playCount": "{count, plural, =0{No plays logged} =1{1 play logged} other{{count} plays logged}}",
+  "emptyLog": "Keep track of game night",
+  "emptyLogBody": "Choose any game in the catalogue to log a play.",
+  "unavailableGame": "Game no longer in the catalogue",
+  "language": "Language",
+  "languageSystem": "Device language",
+  "languageEnglish": "English",
+  "languageItalian": "Italiano",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "localData": "Your collection and plays are saved on this device.",
+  "loadError": "Your saved collection could not be opened.",
+  "storageError": "Could not save your changes. Please try again.",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "updateReady": "An update is ready. Restart the app to install it.",
+  "updateRestart": "Restart",
+  "updateInstallFailed": "Couldn't install the update. Try again when you next open the app.",
+  "@shelfCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@playCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogueFacts": {
+    "placeholders": {
+      "players": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "detailTitle": "Game details",
+  "detailLogPlay": "Log a play",
+  "detailSavePlay": "Save play",
+  "detailLogPlayHint": "Only the date is required.",
+  "detailAddToShelf": "Add to my shelf",
+  "detailRemoveFromShelf": "Remove from my shelf",
+  "detailOnShelf": "In your collection",
+  "detailNotOnShelf": "Not in your collection · You can still log plays",
+  "detailPublished": "Published in {year}",
+  "@detailPublished": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "detailPlayerRange": "{minimum}–{maximum} players",
+  "@detailPlayerRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMinutes": "{minutes} min",
+  "@detailMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "detailPlayerCount": "{count, plural, =1{1 player} other{{count} players}}",
+  "@detailPlayerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailStatistics": "Play statistics",
+  "detailTotalPlays": "Plays",
+  "detailWins": "Wins",
+  "detailWinRate": "Win rate",
+  "detailRecordedTime": "Recorded time",
+  "detailNoRecordedOutcome": "—",
+  "detailPercent": "{percent}%",
+  "@detailPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "detailStatisticsHint": "Win rate includes plays with a recorded outcome. Time totals only recorded durations.",
+  "detailCustomFields": "Your custom details",
+  "detailCustomFieldsHint": "Record details such as the edition or shelf location.",
+  "detailAddField": "Add a field",
+  "detailEditFieldTitle": "Edit custom field",
+  "detailEditField": "Edit {name}",
+  "@detailEditField": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailRemoveField": "Remove {name}",
+  "@detailRemoveField": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNoFields": "No custom fields yet.",
+  "detailFieldName": "Field name",
+  "detailFieldValue": "Value",
+  "detailFieldRequired": "Enter a value.",
+  "detailFieldDuplicate": "A field with this name already exists.",
+  "detailPlayHistory": "Play history",
+  "detailNoPlays": "No plays logged yet.",
+  "detailPlayDate": "Date played",
+  "detailPlayersOptional": "Players (optional)",
+  "detailDurationOptional": "Duration in minutes (optional)",
+  "detailOutcomeOptional": "Outcome (optional)",
+  "detailNotesOptional": "Notes (optional)",
+  "detailOutcomeUnrecorded": "Not recorded",
+  "detailOutcomeWin": "Win",
+  "detailOutcomeLoss": "Loss",
+  "detailOutcomeDraw": "Draw",
+  "detailPositiveNumber": "Enter a whole number greater than zero.",
+  "detailSaving": "Saving…"
+}

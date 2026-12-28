@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:my_boardgame_app/l10n/app_localizations.dart';
+import 'package:my_boardgame_app/pages/home_page.dart';
+import 'package:my_boardgame_app/services/analytics_service.dart';
+import 'package:my_boardgame_app/services/collection_store.dart';
+import 'package:my_boardgame_app/widgets/app_update_listener.dart';
+
+class MeepleShelfApp extends StatefulWidget {
+  const MeepleShelfApp({super.key, this.store});
+
+  final CollectionStore? store;
+
+  @override
+  State<MeepleShelfApp> createState() => _MeepleShelfAppState();
+}
+
+class _MeepleShelfAppState extends State<MeepleShelfApp> {
+  late final _store = widget.store ?? CollectionStore.local();
+  late Future<void> _load = _store.load();
+  final _analyticsObserver = AnalyticsService.observer;
+  final _light = _shelfTheme(Brightness.light);
+  final _dark = _shelfTheme(Brightness.dark);
+
+  @override
+  void dispose() {
+    if (widget.store == null) _store.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _load,
+      builder: (context, snapshot) {
+        return ListenableBuilder(
+          listenable: _store,
+          builder: (context, _) => MaterialApp(
+            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+            debugShowCheckedModeBanner: false,
+            locale: switch (_store.language) {
+              'en' => const Locale('en'),
+              'it' => const Locale('it'),
+              _ => null,
+            },
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: const [Locale('en'), Locale('it')],
+            theme: _light,
+            darkTheme: _dark,
+            themeMode: switch (_store.appearance) {
+              'light' => ThemeMode.light,
+              'dark' => ThemeMode.dark,
+              _ => ThemeMode.system,
+            },
+            navigatorObservers: [
+              if (_analyticsObserver != null) _analyticsObserver,
+            ],
+            home: switch (snapshot) {
+              AsyncSnapshot(
+                connectionState: ConnectionState.done,
+                hasError: true,
+              ) =>
+                _LoadError(
+                  onRetry: () => setState(() => _load = _store.load()),
+                ),
+              AsyncSnapshot(connectionState: ConnectionState.done) =>
+                AppUpdateListener(child: HomePage(store: _store)),
+              _ => const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.loadError, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+ThemeData _shelfTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: const Color(0xFF91472F),
+        brightness: brightness,
+      ).copyWith(
+        primary: dark ? const Color(0xFFFFB59B) : const Color(0xFF91472F),
+        onPrimary: dark ? const Color(0xFF4A2315) : const Color(0xFFFFFAF5),
+        primaryContainer: dark
+            ? const Color(0xFF603725)
+            : const Color(0xFFF6DED1),
+        onPrimaryContainer: dark
+            ? const Color(0xFFFFDBCC)
+            : const Color(0xFF572A19),
+        secondaryContainer: dark
+            ? const Color(0xFF344631)
+            : const Color(0xFFE3EAD7),
+        onSecondaryContainer: dark
+            ? const Color(0xFFE4EED9)
+            : const Color(0xFF32432C),
+        surface: dark ? const Color(0xFF231C19) : const Color(0xFFFBF5EC),
+        onSurface: dark ? const Color(0xFFF6E8DC) : const Color(0xFF342821),
+        onSurfaceVariant: dark
+            ? const Color(0xFFD6C0B2)
+            : const Color(0xFF68564B),
+        surfaceContainer: dark
+            ? const Color(0xFF302520)
+            : const Color(0xFFF4E9DB),
+        surfaceContainerLow: dark
+            ? const Color(0xFF2B221E)
+            : const Color(0xFFFFFAF4),
+        surfaceContainerHighest: dark
+            ? const Color(0xFF493A31)
+            : const Color(0xFFEFE0D2),
+        outlineVariant: dark
+            ? const Color(0xFF5A483D)
+            : const Color(0xFFE4D5C6),
+      );
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+  TextStyle? heading(TextStyle? style) => style?.copyWith(
+    fontFamily: 'serif',
+    fontFamilyFallback: const ['Georgia', 'Times New Roman'],
+    fontWeight: FontWeight.w700,
+  );
+
+  return base.copyWith(
+    textTheme: base.textTheme.copyWith(
+      displaySmall: heading(base.textTheme.displaySmall),
+      headlineLarge: heading(base.textTheme.headlineLarge),
+      headlineMedium: heading(base.textTheme.headlineMedium),
+      headlineSmall: heading(base.textTheme.headlineSmall),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(18),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      indicatorColor: scheme.secondaryContainer,
+      elevation: 0,
+    ),
+  );
+}

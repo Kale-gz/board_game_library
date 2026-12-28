@@ -1,0 +1,137 @@
+{
+  "@@locale": "it",
+  "appTitle": "Meeple Shelf",
+  "shelf": "Libreria",
+  "catalogue": "Catalogo",
+  "playLog": "Partite",
+  "settings": "Impostazioni",
+  "myShelf": "La mia libreria",
+  "shelfCount": "{count, plural, =0{Nessun gioco in libreria} =1{1 gioco in libreria} other{{count} giochi in libreria}}",
+  "emptyShelf": "C’è posto per il tuo primo gioco",
+  "emptyShelfBody": "Cerca un gioco che possiedi e aggiungilo alla libreria.",
+  "browseCatalogue": "Sfoglia il catalogo",
+  "searchGames": "Cerca per titolo",
+  "clearSearch": "Cancella la ricerca",
+  "noSearchResults": "Nessun gioco corrisponde alla ricerca.",
+  "catalogueCount": "{count, plural, =1{1 gioco} other{{count} giochi}}",
+  "catalogueFacts": "{players} giocatori · {minutes} min",
+  "onYourShelf": "Nella tua libreria",
+  "playLogTitle": "Diario delle partite",
+  "playCount": "{count, plural, =0{Nessuna partita registrata} =1{1 partita registrata} other{{count} partite registrate}}",
+  "emptyLog": "Tieni traccia delle tue partite",
+  "emptyLogBody": "Scegli un gioco dal catalogo e registra una partita.",
+  "unavailableGame": "Gioco non più presente nel catalogo",
+  "language": "Lingua",
+  "languageSystem": "Lingua del dispositivo",
+  "languageEnglish": "English",
+  "languageItalian": "Italiano",
+  "appearance": "Aspetto",
+  "themeSystem": "Sistema",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro",
+  "localData": "La raccolta e le partite vengono salvate su questo dispositivo.",
+  "loadError": "Impossibile aprire la raccolta salvata.",
+  "storageError": "Impossibile salvare le modifiche. Riprova.",
+  "retry": "Riprova",
+  "cancel": "Annulla",
+  "save": "Salva",
+  "updateReady": "Un aggiornamento è pronto. Riavvia l’app per installarlo.",
+  "updateRestart": "Riavvia",
+  "updateInstallFailed": "Impossibile installare l’aggiornamento. Riprova alla prossima apertura dell’app.",
+  "detailTitle": "Dettagli del gioco",
+  "detailLogPlay": "Registra una partita",
+  "detailSavePlay": "Salva partita",
+  "detailLogPlayHint": "È obbligatoria solo la data.",
+  "detailAddToShelf": "Aggiungi alla mia collezione",
+  "detailRemoveFromShelf": "Rimuovi dalla mia collezione",
+  "detailOnShelf": "Nella tua collezione",
+  "detailNotOnShelf": "Fuori dalla tua collezione · Puoi comunque registrare partite",
+  "detailPublished": "Pubblicato nel {year}",
+  "@detailPublished": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "detailPlayerRange": "{minimum}–{maximum} giocatori",
+  "@detailPlayerRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "detailMinutes": "{minutes} min",
+  "@detailMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "detailPlayerCount": "{count, plural, =1{1 giocatore} other{{count} giocatori}}",
+  "@detailPlayerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailStatistics": "Statistiche di gioco",
+  "detailTotalPlays": "Partite",
+  "detailWins": "Vittorie",
+  "detailWinRate": "Percentuale di vittorie",
+  "detailRecordedTime": "Tempo registrato",
+  "detailNoRecordedOutcome": "—",
+  "detailPercent": "{percent}%",
+  "@detailPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "detailStatisticsHint": "La percentuale include le partite con un esito registrato. Il tempo somma solo le durate registrate.",
+  "detailCustomFields": "I tuoi dettagli personalizzati",
+  "detailCustomFieldsHint": "Annota dettagli come l’edizione o la posizione sullo scaffale.",
+  "detailAddField": "Aggiungi un campo",
+  "detailEditFieldTitle": "Modifica campo personalizzato",
+  "detailEditField": "Modifica {name}",
+  "@detailEditField": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailRemoveField": "Rimuovi {name}",
+  "@detailRemoveField": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNoFields": "Nessun campo personalizzato.",
+  "detailFieldName": "Nome del campo",
+  "detailFieldValue": "Valore",
+  "detailFieldRequired": "Inserisci un valore.",
+  "detailFieldDuplicate": "Esiste già un campo con questo nome.",
+  "detailPlayHistory": "Cronologia delle partite",
+  "detailNoPlays": "Nessuna partita registrata.",
+  "detailPlayDate": "Data della partita",
+  "detailPlayersOptional": "Giocatori (facoltativo)",
+  "detailDurationOptional": "Durata in minuti (facoltativa)",
+  "detailOutcomeOptional": "Esito (facoltativo)",
+  "detailNotesOptional": "Note (facoltative)",
+  "detailOutcomeUnrecorded": "Non registrato",
+  "detailOutcomeWin": "Vittoria",
+  "detailOutcomeLoss": "Sconfitta",
+  "detailOutcomeDraw": "Pareggio",
+  "detailPositiveNumber": "Inserisci un numero intero maggiore di zero.",
+  "detailSaving": "Salvataggio…"
+}

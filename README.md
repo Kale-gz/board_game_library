@@ -1,0 +1,36 @@
+# Meeple Shelf
+
+Meeple Shelf is an Android-first Flutter app for keeping a board game library and a play journal. It also includes iOS and web projects from the supplied Flutter template.
+
+## Run locally
+
+Install Flutter 3.47.7 or a compatible stable SDK and the Android SDK. On Windows, enable Developer Mode for Flutter's plugin symlinks. Connect an Android device or start an emulator.
+
+```sh
+flutter pub get
+flutter gen-l10n
+flutter run
+```
+
+To create an installable debug APK, run `flutter build apk --debug`. The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. To try the web app locally, run `flutter run -d chrome`.
+
+## Using the app
+
+- Browse or search the included catalogue. Open a game and tap **Add to my shelf** to place its box in the library.
+- Tap **Log a play** from any game's page. The date is required. Players, duration, outcome and notes are optional.
+- The detail page shows each game's history, play count, wins, win rate and recorded time. The win rate uses plays with a recorded outcome. Add custom fields for details such as edition, shelf location or purchase price.
+- The **Plays** tab shows your journal across all games. **Settings** lets you change the language and appearance. Automatic language selection uses English when the device language is unsupported.
+
+The catalogue and its original box illustrations are included with the app. The collection, play history, custom fields and preferences are stored on the device. There is no account or cloud sync.
+
+## Development
+
+```sh
+dart format lib test tool
+flutter analyze --no-pub
+flutter test --no-pub
+```
+
+The bundled game list lives in `lib/data/board_game_catalogue.dart`. Use stable IDs when adding titles, since saved entries reference those IDs. UI translations are in `lib/l10n/app_en.arb` and `lib/l10n/app_it.arb`. Regenerate localizations with `flutter gen-l10n` after an edit.
+
+The template's Firebase integration is unconfigured and optional. The app runs without Firebase or Google Play services. Before a Play release, choose the final Android application ID, configure release signing with your own keystore, and use a Play installation to test in-app updates.

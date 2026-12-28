@@ -1,0 +1,58 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Flutter and Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.widget_preview/
+/doc/api/
+/lib/l10n/app_localizations*.dart
+/flutter_*.png
+linked_*.ds
+unlinked.ds
+unlinked_spec.ds
+
+# Local developer tools and environment settings
+/.tooling/
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Platform build outputs
+# See android/.gitignore and ios/.gitignore for platform-specific tooling.
+/android/.kotlin/
+/android/app/debug/
+/android/app/profile/
+/android/app/release/
+/ios/Flutter/.last_build_id
+*.class
+*.apk
+*.aab
+app.*.symbols
+app.*.map.json
+
+# Local Firebase configuration and signing keys
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+/firebase.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# The app's dependency lockfile is tracked for reproducible builds.
+!/pubspec.lock
