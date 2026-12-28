@@ -57,3 +57,4 @@ app.*.map.json
 
 # The app's dependency lockfile is tracked for reproducible builds.
 !/pubspec.lock
+/pubspec.lock
