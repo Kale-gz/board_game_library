@@ -197,11 +197,7 @@ void main() {
       'Bruno',
       'Ada',
     ]);
-    expect(play.participants.map((player) => player.won), [
-      true,
-      false,
-      false,
-    ]);
+    expect(play.participants.map((player) => player.won), [true, false, false]);
   });
 
   testWidgets('offers the Me chip only with a profile name', (tester) async {

@@ -28,12 +28,10 @@ void main() {
     // Unnamed players are listed only when they won; their row index lets the
     // app call them "Player 5".
     expect([for (final entry in board) entry.index], [1, 4, 0, 3]);
-    expect([for (final entry in board) entry.player.won], [
-      true,
-      true,
-      false,
-      false,
-    ]);
+    expect(
+      [for (final entry in board) entry.player.won],
+      [true, true, false, false],
+    );
   });
 
   test('gives the result from the point of view of the named player', () {

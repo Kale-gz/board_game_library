@@ -74,29 +74,23 @@ void main() {
   test('ranks the players by wins, then plays', () {
     final players = GameStats.of(plays, 'Ada').players;
 
-    expect([for (final player in players) player.name], [
-      'Ada',
-      'Bruno',
-      'Carla',
-      'Dario',
-    ]);
-    expect([for (final player in players) player.isYou], [
-      true,
-      false,
-      false,
-      false,
-    ]);
+    expect(
+      [for (final player in players) player.name],
+      ['Ada', 'Bruno', 'Carla', 'Dario'],
+    );
+    expect(
+      [for (final player in players) player.isYou],
+      [true, false, false, false],
+    );
     // The user's row matches "your win rate": it includes the play saved
     // before winners existed that lists nobody.
     expect([for (final player in players) player.plays], [4, 3, 1, 1]);
     expect([for (final player in players) player.wins], [2, 1, 0, 0]);
     // Only the user has a result in the plays saved before winners existed.
-    expect([for (final player in players) player.winRatePercent], [
-      50,
-      50,
-      0,
-      0,
-    ]);
+    expect(
+      [for (final player in players) player.winRatePercent],
+      [50, 50, 0, 0],
+    );
   });
 
   test('counts an earlier single win for the user only', () {

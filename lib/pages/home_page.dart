@@ -80,10 +80,8 @@ class _HomePageState extends State<HomePage> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => GamePickerSheet(
-        store: store,
-        purpose: GamePickerPurpose.addToShelf,
-      ),
+      builder: (context) =>
+          GamePickerSheet(store: store, purpose: GamePickerPurpose.addToShelf),
     );
     if (game == null || !mounted) return;
     if (store.owns(game.id)) return;
