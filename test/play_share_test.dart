@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
@@ -197,7 +197,9 @@ Future<void> _pumpCard(
 }) async {
   await tester.pumpWidget(
     _localizedApp(
-      Center(child: PlayShareCard(game: _azul, play: play, photo: photo)),
+      Center(
+        child: PlayShareCard(game: _azul, play: play, photo: photo),
+      ),
     ),
   );
 }

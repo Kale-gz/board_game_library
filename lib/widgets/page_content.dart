@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PageContent extends StatelessWidget {
   const PageContent({super.key, required this.children});

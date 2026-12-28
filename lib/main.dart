@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/app.dart';
 import 'package:my_boardgame_app/services/analytics_service.dart';
 import 'package:my_boardgame_app/services/crash_reporting_service.dart';
