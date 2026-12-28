@@ -38,10 +38,10 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
   /// Themes are cached so rebuilding the app reuses the same instances.
   ThemeData _theme(Brightness brightness) {
     final color = _store.themeColor;
-    return _themes.putIfAbsent(
-      (color, brightness),
-      () => _shelfTheme(color, brightness),
-    );
+    return _themes.putIfAbsent((
+      color,
+      brightness,
+    ), () => _shelfTheme(color, brightness));
   }
 
   Future<bool> _startFresh() async {
