@@ -4,11 +4,12 @@ import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
+import 'package:my_boardgame_app/widgets/play_share_preview.dart';
 
-enum _PlayAction { edit, delete }
+enum _PlayAction { edit, share, delete }
 
-/// Edit and delete actions for a logged play. Plays of a game that is no
-/// longer in the catalogue ([game] is null) can only be deleted.
+/// Edit, share and delete actions for a logged play. Plays of a game that is
+/// no longer in the catalogue ([game] is null) can only be deleted.
 class PlayMenuButton extends StatelessWidget {
   const PlayMenuButton({
     super.key,
@@ -25,6 +26,17 @@ class PlayMenuButton extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (context) => PlayDialog(game: game, store: store, play: play),
+    );
+  }
+
+  void _share(BuildContext context, BoardGame game) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => PlaySharePreview(
+        game: game,
+        play: play,
+        photoStorage: store.photoStorage,
+      ),
     );
   }
 
@@ -79,13 +91,17 @@ class PlayMenuButton extends StatelessWidget {
         switch (action) {
           case _PlayAction.edit:
             if (game != null) _edit(context, game);
+          case _PlayAction.share:
+            if (game != null) _share(context, game);
           case _PlayAction.delete:
             _delete(context);
         }
       },
       itemBuilder: (context) => [
-        if (game != null)
+        if (game != null) ...[
           PopupMenuItem(value: _PlayAction.edit, child: Text(l10n.playEdit)),
+          PopupMenuItem(value: _PlayAction.share, child: Text(l10n.playShare)),
+        ],
         PopupMenuItem(value: _PlayAction.delete, child: Text(l10n.playDelete)),
       ],
     );

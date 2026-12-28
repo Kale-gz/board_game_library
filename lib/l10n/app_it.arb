@@ -173,6 +173,15 @@
   "playSectionPlayers": "Giocatori",
   "playSectionResult": "Risultato",
   "playSectionNotes": "Note e foto",
+  "playShare": "Condividi",
+  "playShareTitle": "Condividi il risultato",
+  "playShareError": "Impossibile creare l’immagine. Riprova.",
+  "playShareMorePlayers": "+{count} altri",
+  "@playShareMorePlayers": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "playPhotoSection": "Foto",
   "playPhotoHint": "Tocca una foto per ingrandirla.",
   "playAddPhotos": "Aggiungi foto",

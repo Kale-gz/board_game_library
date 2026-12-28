@@ -20,6 +20,7 @@ dependencies:
   firebase_crashlytics: ^6.0.1
   firebase_analytics: ^13.0.1
   in_app_update: ^5.0.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -31,6 +32,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # The logo drawn on shared play images.
+    - assets/icons/app_icon.png
 
 flutter_launcher_icons:
   android: true

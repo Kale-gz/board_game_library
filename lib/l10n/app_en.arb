@@ -214,6 +214,15 @@
   "playSectionPlayers": "Players",
   "playSectionResult": "Result",
   "playSectionNotes": "Notes and photos",
+  "playShare": "Share",
+  "playShareTitle": "Share result",
+  "playShareError": "Could not create the image. Please try again.",
+  "playShareMorePlayers": "+{count} more",
+  "@playShareMorePlayers": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "playPhotoSection": "Photos",
   "playPhotoHint": "Tap a photo to enlarge it.",
   "playAddPhotos": "Add photos",

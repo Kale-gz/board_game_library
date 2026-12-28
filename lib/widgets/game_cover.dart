@@ -33,6 +33,13 @@ class GameCover extends StatelessWidget {
   }
 }
 
+/// The main background colours of [game]'s painted cover, so surfaces placed
+/// behind the cover can match it.
+({Color background, Color glow}) gameCoverColors(BoardGame game) {
+  final palette = _GameCoverPainter(game)._palette;
+  return (background: palette.background, glow: palette.glow);
+}
+
 class _CoverPalette {
   const _CoverPalette(this.background, this.glow, this.ink, this.accent);
 

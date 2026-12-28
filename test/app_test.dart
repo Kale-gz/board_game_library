@@ -204,7 +204,24 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsNothing);
+    expect(find.text('Share'), findsNothing);
     expect(find.text('Delete'), findsOneWidget);
+  });
+
+  testWidgets('opens the share preview from the play menu', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.savePlay(
+      GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Plays'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share result'), findsOneWidget);
   });
 
   testWidgets('opens the collection when loading is retried', (tester) async {
