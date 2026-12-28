@@ -82,13 +82,22 @@ class CollectionStore extends ChangeNotifier {
     });
   }
 
-  Future<bool> addPlay(GamePlay play) {
+  /// Adds [play], or replaces the saved play with the same [GamePlay.id].
+  /// Plays stay sorted newest first.
+  Future<bool> savePlay(GamePlay play) {
     return _save((data) {
-      final plays = [...data.plays];
+      final plays = data.plays.where((saved) => saved.id != play.id).toList();
       final position = plays.indexWhere(
         (older) => !older.date.isAfter(play.date),
       );
       plays.insert(position == -1 ? plays.length : position, play);
+      return data.copyWith(plays: plays);
+    });
+  }
+
+  Future<bool> deletePlay(String id) {
+    return _save((data) {
+      final plays = data.plays.where((play) => play.id != id).toList();
       return data.copyWith(plays: plays);
     });
   }

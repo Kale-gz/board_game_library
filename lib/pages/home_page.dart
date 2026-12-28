@@ -105,7 +105,7 @@ class _HomePageState extends State<HomePage> {
               ),
               CataloguePage(store: store, onGame: _openGame),
               PlayLogPage(
-                plays: store.plays,
+                store: store,
                 onBrowse: () => _select(1),
                 onGame: _openGame,
               ),

@@ -168,5 +168,18 @@
   "detailOutcomeLoss": "Loss",
   "detailOutcomeDraw": "Draw",
   "detailPositiveNumber": "Enter a whole number greater than zero.",
-  "detailSaving": "Saving…"
+  "detailSaving": "Saving…",
+  "playEditTitle": "Edit play",
+  "playEdit": "Edit",
+  "playDelete": "Delete",
+  "playOptions": "Options for the play on {date}",
+  "@playOptions": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "playDeleted": "Play deleted",
+  "undo": "Undo"
 }

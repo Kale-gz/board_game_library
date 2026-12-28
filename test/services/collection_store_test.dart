@@ -18,10 +18,10 @@ void main() {
       final original = open();
       await original.load();
       final results = await Future.wait([
-        original.addPlay(
+        original.savePlay(
           GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
         ),
-        original.addPlay(
+        original.savePlay(
           GamePlay(
             gameId: 'azul',
             date: DateTime(2025, 10, 18),
@@ -174,4 +174,96 @@ void main() {
     expect(saved, 'not json');
     expect(await store.toggleOwned('azul'), isFalse);
   });
+
+  test('gives each play an ID that survives a reload', () async {
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+    );
+
+    final original = open();
+    addTearDown(original.dispose);
+    await original.load();
+    for (var i = 0; i < 2; i++) {
+      await original.savePlay(
+        GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11)),
+      );
+    }
+    final ids = original.plays.map((play) => play.id).toSet();
+    expect(ids, hasLength(2));
+    expect(ids, everyElement(isNotEmpty));
+
+    final restored = open();
+    addTearDown(restored.dispose);
+    await restored.load();
+    expect(restored.plays.map((play) => play.id).toSet(), ids);
+  });
+
+  test('assigns IDs to plays saved before IDs existed', () async {
+    const legacy =
+        '{"version": 1, "owned": [], "fields": {}, "language": "system", '
+        '"appearance": "system", "plays": ['
+        '{"gameId": "azul", "date": "2025-10-18T00:00:00.000", '
+        '"playerCount": null, "durationMinutes": null, '
+        '"outcome": "win", "notes": ""}, '
+        '{"gameId": "azul", "date": "2025-10-11T00:00:00.000", '
+        '"playerCount": null, "durationMinutes": null, '
+        '"outcome": "unrecorded", "notes": ""}]}';
+    final store = CollectionStore(
+      read: () async => legacy,
+      write: (_) async {},
+      backup: (_) async {},
+    );
+    addTearDown(store.dispose);
+    await store.load();
+    final ids = store.plays.map((play) => play.id).toSet();
+    expect(ids, hasLength(2));
+    expect(ids, everyElement(isNotEmpty));
+  });
+
+  test('editing a play keeps its ID and the newest-first order', () async {
+    final store = _inMemoryStore();
+    addTearDown(store.dispose);
+    await store.load();
+    final first = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    final second = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 18));
+    await store.savePlay(first);
+    await store.savePlay(second);
+
+    final edited = GamePlay(
+      id: first.id,
+      gameId: 'azul',
+      date: DateTime(2025, 10, 20),
+      notes: 'Rematch',
+    );
+    expect(await store.savePlay(edited), isTrue);
+    expect(store.plays.map((play) => play.id), [first.id, second.id]);
+    expect(store.plays.first.date, DateTime(2025, 10, 20));
+    expect(store.plays.first.notes, 'Rematch');
+  });
+
+  test('a deleted play can be restored with the same ID', () async {
+    final store = _inMemoryStore();
+    addTearDown(store.dispose);
+    await store.load();
+    final first = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    final second = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 18));
+    await store.savePlay(first);
+    await store.savePlay(second);
+
+    expect(await store.deletePlay(first.id), isTrue);
+    expect(store.plays.map((play) => play.id), [second.id]);
+    expect(await store.savePlay(first), isTrue);
+    expect(store.plays.map((play) => play.id), [second.id, first.id]);
+  });
 }
+
+CollectionStore _inMemoryStore() => CollectionStore(
+  read: () async => null,
+  write: (_) async {},
+  backup: (_) async {},
+);

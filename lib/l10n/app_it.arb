@@ -137,5 +137,11 @@
   "detailOutcomeLoss": "Sconfitta",
   "detailOutcomeDraw": "Pareggio",
   "detailPositiveNumber": "Inserisci un numero intero maggiore di zero.",
-  "detailSaving": "Salvataggio…"
+  "detailSaving": "Salvataggio…",
+  "playEditTitle": "Modifica partita",
+  "playEdit": "Modifica",
+  "playDelete": "Elimina",
+  "playOptions": "Opzioni della partita: {date}",
+  "playDeleted": "Partita eliminata",
+  "undo": "Annulla"
 }

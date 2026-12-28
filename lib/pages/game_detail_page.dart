@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
+import 'package:my_boardgame_app/widgets/play_dialog.dart';
+import 'package:my_boardgame_app/widgets/play_menu_button.dart';
+import 'package:my_boardgame_app/widgets/storage_error_text.dart';
 
 class GameDetailPage extends StatefulWidget {
   const GameDetailPage({super.key, required this.game, required this.store});
@@ -36,8 +38,7 @@ class _GameDetailPageState extends State<GameDetailPage> {
   Future<void> _logPlay() async {
     await showDialog<void>(
       context: context,
-      builder: (context) =>
-          _LogPlayDialog(game: widget.game, store: widget.store),
+      builder: (context) => PlayDialog(game: widget.game, store: widget.store),
     );
   }
 
@@ -190,7 +191,13 @@ class _GameDetailPageState extends State<GameDetailPage> {
                         text: l10n.detailNoPlays,
                       )
                     else
-                      ...plays.map((play) => _PlayHistoryCard(play: play)),
+                      ...plays.map(
+                        (play) => _PlayHistoryCard(
+                          play: play,
+                          game: game,
+                          store: widget.store,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -419,19 +426,16 @@ class _GameStatistics extends StatelessWidget {
   }
 }
 
-String _outcomeLabel(AppLocalizations l10n, PlayOutcome outcome) {
-  return switch (outcome) {
-    PlayOutcome.unrecorded => l10n.detailOutcomeUnrecorded,
-    PlayOutcome.win => l10n.detailOutcomeWin,
-    PlayOutcome.loss => l10n.detailOutcomeLoss,
-    PlayOutcome.draw => l10n.detailOutcomeDraw,
-  };
-}
-
 class _PlayHistoryCard extends StatelessWidget {
-  const _PlayHistoryCard({required this.play});
+  const _PlayHistoryCard({
+    required this.play,
+    required this.game,
+    required this.store,
+  });
 
   final GamePlay play;
+  final BoardGame game;
+  final CollectionStore store;
 
   @override
   Widget build(BuildContext context) {
@@ -440,19 +444,29 @@ class _PlayHistoryCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(date, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    date,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                PlayMenuButton(play: play, game: game, store: store),
+              ],
+            ),
+            const SizedBox(height: 2),
             Wrap(
               spacing: 16,
               runSpacing: 10,
               children: [
                 _Fact(
                   icon: Icons.flag_outlined,
-                  text: _outcomeLabel(l10n, play.outcome),
+                  text: playOutcomeLabel(l10n, play.outcome),
                 ),
                 if (play.playerCount != null)
                   _Fact(
@@ -472,194 +486,6 @@ class _PlayHistoryCard extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LogPlayDialog extends StatefulWidget {
-  const _LogPlayDialog({required this.game, required this.store});
-
-  final BoardGame game;
-  final CollectionStore store;
-
-  @override
-  State<_LogPlayDialog> createState() => _LogPlayDialogState();
-}
-
-class _LogPlayDialogState extends State<_LogPlayDialog> {
-  final _formKey = GlobalKey<FormState>();
-  final _players = TextEditingController();
-  final _duration = TextEditingController();
-  final _notes = TextEditingController();
-  DateTime _date = DateUtils.dateOnly(DateTime.now());
-  PlayOutcome _outcome = PlayOutcome.unrecorded;
-  bool _saving = false;
-  bool _storageError = false;
-
-  @override
-  void dispose() {
-    _players.dispose();
-    _duration.dispose();
-    _notes.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(1900),
-      lastDate: DateUtils.dateOnly(DateTime.now()),
-    );
-    if (date != null && mounted) setState(() => _date = date);
-  }
-
-  String? _validateNumber(String? value) {
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return null;
-    final number = int.tryParse(text);
-    return number == null || number <= 0
-        ? AppLocalizations.of(context).detailPositiveNumber
-        : null;
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _saving = true;
-      _storageError = false;
-    });
-    final saved = await widget.store.addPlay(
-      GamePlay(
-        gameId: widget.game.id,
-        date: _date,
-        playerCount: int.tryParse(_players.text.trim()),
-        durationMinutes: int.tryParse(_duration.text.trim()),
-        outcome: _outcome,
-        notes: _notes.text.trim(),
-      ),
-    );
-    if (!mounted) return;
-    if (saved) {
-      Navigator.of(context).pop();
-    } else {
-      setState(() {
-        _saving = false;
-        _storageError = true;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return PopScope(
-      canPop: !_saving,
-      child: AlertDialog(
-        scrollable: true,
-        title: Text(l10n.detailLogPlay),
-        content: SizedBox(
-          width: 440,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(widget.game.title),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.detailLogPlayHint,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.detailPlayDate),
-                const SizedBox(height: 4),
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : _pickDate,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  label: Text(
-                    MaterialLocalizations.of(context).formatFullDate(_date),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _players,
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailPlayersOptional,
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textInputAction: TextInputAction.next,
-                  validator: _validateNumber,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _duration,
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailDurationOptional,
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  textInputAction: TextInputAction.next,
-                  validator: _validateNumber,
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<PlayOutcome>(
-                  initialValue: _outcome,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailOutcomeOptional,
-                  ),
-                  items: PlayOutcome.values.map((outcome) {
-                    return DropdownMenuItem(
-                      value: outcome,
-                      child: Text(_outcomeLabel(l10n, outcome)),
-                    );
-                  }).toList(),
-                  onChanged: _saving
-                      ? null
-                      : (outcome) {
-                          if (outcome != null) {
-                            setState(() => _outcome = outcome);
-                          }
-                        },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _notes,
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: l10n.detailNotesOptional,
-                    alignLabelWithHint: true,
-                  ),
-                  minLines: 3,
-                  maxLines: 6,
-                  textCapitalization: TextCapitalization.sentences,
-                  keyboardType: TextInputType.multiline,
-                ),
-                if (_storageError) ...[
-                  const SizedBox(height: 16),
-                  _StorageError(),
-                ],
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: _saving ? null : () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.check),
-            label: Text(_saving ? l10n.detailSaving : l10n.detailSavePlay),
-          ),
-        ],
       ),
     );
   }
@@ -779,7 +605,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
                 ),
                 if (_storageError) ...[
                   const SizedBox(height: 16),
-                  _StorageError(),
+                  const StorageErrorText(),
                 ],
               ],
             ),
@@ -798,15 +624,4 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
       ),
     );
   }
-}
-
-class _StorageError extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Text(
-      AppLocalizations.of(context).storageError,
-      style: TextStyle(color: Theme.of(context).colorScheme.error),
-    ),
-  );
 }

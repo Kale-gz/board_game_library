@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_boardgame_app/app.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
+import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 
 void main() {
@@ -141,6 +142,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 players'), findsOneWidget);
     expect(find.text('2–2 players'), findsNothing);
+  });
+
+  testWidgets('edits a play from the journal', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    final play = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    await store.savePlay(play);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Plays'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit play'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Duration in minutes (optional)'),
+      '50',
+    );
+    await tester.tap(find.text('Save play'));
+    await tester.pumpAndSettle();
+    expect(store.plays.single.id, play.id);
+    expect(store.plays.single.durationMinutes, 50);
+  });
+
+  testWidgets('deletes a play from the journal and undoes it', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    final play = GamePlay(gameId: 'azul', date: DateTime(2025, 10, 11));
+    await store.savePlay(play);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Plays'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(store.plays, isEmpty);
+    expect(find.text('Play deleted'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.plays.single.id, play.id);
   });
 
   testWidgets('offers an empty collection when saved data is unreadable', (
