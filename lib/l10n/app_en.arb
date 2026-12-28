@@ -19,7 +19,7 @@
   "shelfTonightPlayers": "Players",
   "shelfTonightTime": "Time available",
   "shelfTonightAnyTime": "Any",
-  "shelfTonightUpTo": "up to {minutes} min",
+  "shelfTonightUpTo": "Up to {minutes} min",
   "@shelfTonightUpTo": {
     "placeholders": {
       "minutes": { "type": "int" }
@@ -53,6 +53,8 @@
       "game": { "type": "String" }
     }
   },
+  "gamePickerHint": "Choose the game you played.",
+  "gamePickerAllGames": "All games",
   "browseCatalogue": "Browse the catalogue",
   "searchGames": "Search by game title",
   "clearSearch": "Clear search",

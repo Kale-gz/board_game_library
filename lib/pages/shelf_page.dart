@@ -38,6 +38,7 @@ class _ShelfPageState extends State<ShelfPage> {
     final filter = await showModalBottomSheet<ShelfFilter>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (context) => ShelfTonightSheet(initial: _filter),
     );
@@ -49,6 +50,8 @@ class _ShelfPageState extends State<ShelfPage> {
   void _showActions(BoardGame game, ShelfPlayStats stats) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (context) => _GameActionsSheet(
         game: game,
@@ -144,7 +147,7 @@ class _ShelfPageState extends State<ShelfPage> {
           children: [
             Expanded(
               child: Text(
-                _filter.isActive
+                _filter.isActive && owned.isNotEmpty
                     ? l10n.shelfFitCount(games.length)
                     : l10n.shelfCount(owned.length),
                 style: theme.textTheme.bodyLarge?.copyWith(
@@ -179,6 +182,7 @@ class _ShelfPageState extends State<ShelfPage> {
                 selected: _filter.isActive,
                 onSelected: (_) => _chooseFilter(),
                 onDeleted: _filter.isActive ? _clearFilter : null,
+                deleteButtonTooltipMessage: l10n.shelfTonightClear,
               ),
             ],
           ),
@@ -276,10 +280,7 @@ class _NothingFits extends StatelessWidget {
           children: [
             Text(l10n.shelfNothingFits, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            TextButton(
-              onPressed: onClear,
-              child: Text(l10n.shelfTonightClear),
-            ),
+            TextButton(onPressed: onClear, child: Text(l10n.shelfTonightClear)),
           ],
         ),
       ),
@@ -322,39 +323,42 @@ class _GameActionsSheet extends StatelessWidget {
     }
 
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: SizedBox(
-              width: 40,
-              height: 56,
-              child: GameCover(game: game),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              // The title below already names the game for screen readers.
+              leading: SizedBox(
+                width: 40,
+                height: 56,
+                child: ExcludeSemantics(child: GameCover(game: game)),
+              ),
+              title: Text(
+                game.title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              subtitle: details.isEmpty ? null : Text(details.join(' · ')),
             ),
-            title: Text(
-              game.title,
-              style: Theme.of(context).textTheme.titleMedium,
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.add_circle_outline),
+              title: Text(l10n.detailLogPlay),
+              onTap: () => run(onLogPlay),
             ),
-            subtitle: details.isEmpty ? null : Text(details.join(' · ')),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.add_circle_outline),
-            title: Text(l10n.detailLogPlay),
-            onTap: () => run(onLogPlay),
-          ),
-          ListTile(
-            leading: const Icon(Icons.open_in_new),
-            title: Text(l10n.playOpenGame),
-            onTap: () => run(onOpen),
-          ),
-          ListTile(
-            leading: const Icon(Icons.remove_circle_outline),
-            title: Text(l10n.detailRemoveFromShelf),
-            onTap: () => run(onRemove),
-          ),
-          const SizedBox(height: 8),
-        ],
+            ListTile(
+              leading: const Icon(Icons.open_in_new),
+              title: Text(l10n.playOpenGame),
+              onTap: () => run(onOpen),
+            ),
+            ListTile(
+              leading: const Icon(Icons.remove_circle_outline),
+              title: Text(l10n.detailRemoveFromShelf),
+              onTap: () => run(onRemove),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }

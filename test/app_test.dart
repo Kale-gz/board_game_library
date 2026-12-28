@@ -28,7 +28,7 @@ void main() {
 
   /// Opens the Plays tab and taps the play listed under [title].
   Future<void> openPlay(WidgetTester tester, String title) async {
-    await tester.tap(find.text('Plays'));
+    await tester.tap(find.byTooltip('Plays'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(title));
     await tester.pumpAndSettle();
@@ -45,7 +45,7 @@ void main() {
   ) async {
     await startApp(tester, const Locale('it', 'IT'));
     expect(find.text('La mia libreria'), findsOneWidget);
-    expect(find.text('Catalogo'), findsOneWidget);
+    expect(find.byTooltip('Catalogo'), findsOneWidget);
   });
 
   testWidgets('saves language and appearance changes from Settings', (
@@ -126,11 +126,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Shelf'));
+      await tester.tap(find.byTooltip('Shelf'));
       await tester.pumpAndSettle();
       expect(find.text('Azul'), findsOneWidget);
       expect(find.text('1 game on your shelf'), findsOneWidget);
-      await tester.tap(find.text('Plays'));
+      await tester.tap(find.byTooltip('Plays'));
       await tester.pumpAndSettle();
       expect(find.text('Azul'), findsOneWidget);
       expect(find.text('1 play logged'), findsOneWidget);
@@ -165,7 +165,7 @@ void main() {
     await store.savePlay(play);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plays'));
+    await tester.tap(find.byTooltip('Plays'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
@@ -189,7 +189,7 @@ void main() {
     await store.savePlay(play);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plays'));
+    await tester.tap(find.byTooltip('Plays'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plays'));
+    await tester.tap(find.byTooltip('Plays'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
@@ -226,7 +226,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plays'));
+    await tester.tap(find.byTooltip('Plays'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
@@ -486,6 +486,24 @@ void main() {
     expect(find.text('6 players'), findsOneWidget);
   });
 
+  testWidgets('offers to clear a filter that nothing fits', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+    await store.toggleOwned('jaipur');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tonight'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('6'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show games'));
+    await tester.pumpAndSettle();
+    expect(find.text('None of your games fit tonight.'), findsOneWidget);
+
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jaipur'), findsOneWidget);
+  });
+
   testWidgets('marks play counts and long-unplayed games', (tester) async {
     final store = await startApp(tester, const Locale('en'));
     for (final id in ['azul', 'catan']) {
@@ -521,6 +539,33 @@ void main() {
     await tester.tap(find.text('Add games'));
     await tester.pumpAndSettle();
     expect(find.text('Search by game title'), findsOneWidget);
+  });
+
+  testWidgets('switches pages from the floating toolbar', (tester) async {
+    await startApp(tester, const Locale('en'));
+
+    await tester.tap(find.byTooltip('Catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search by game title'), findsOneWidget);
+    await tester.tap(find.byTooltip('Plays'));
+    await tester.pumpAndSettle();
+    expect(find.text('Play journal'), findsOneWidget);
+    await tester.tap(find.byTooltip('Shelf'));
+    await tester.pumpAndSettle();
+    expect(find.text('My shelf'), findsOneWidget);
+  });
+
+  testWidgets('logs a play from the toolbar button', (tester) async {
+    final store = await startApp(tester, const Locale('en'));
+
+    await tester.tap(find.byTooltip('Log a play'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose the game you played.'), findsOneWidget);
+    await tester.tap(find.text('Azul'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save play'));
+    await tester.pumpAndSettle();
+    expect(store.playsFor('azul'), hasLength(1));
   });
 
   testWidgets('opens the collection when loading is retried', (tester) async {

@@ -9,6 +9,9 @@ import 'package:my_boardgame_app/pages/play_log_page.dart';
 import 'package:my_boardgame_app/pages/settings_page.dart';
 import 'package:my_boardgame_app/pages/shelf_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
+import 'package:my_boardgame_app/widgets/floating_navigation.dart';
+import 'package:my_boardgame_app/widgets/game_picker_sheet.dart';
+import 'package:my_boardgame_app/widgets/play_dialog.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -47,6 +50,23 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Logs a play from anywhere: first choose the game, then fill in the play.
+  Future<void> _logPlay() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final game = await showModalBottomSheet<BoardGame>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => GamePickerSheet(store: widget.store),
+    );
+    if (game == null || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => PlayDialog(game: game, store: widget.store),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -54,6 +74,8 @@ class _HomePageState extends State<HomePage> {
     final colors = theme.colorScheme;
     final store = widget.store;
     return Scaffold(
+      // Pages scroll behind the floating toolbar and end above it.
+      extendBody: true,
       appBar: AppBar(
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
@@ -120,26 +142,31 @@ class _HomePageState extends State<HomePage> {
           );
         },
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: FloatingNavigation(
         selectedIndex: _destination,
-        onDestinationSelected: _select,
+        onSelected: _select,
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.view_agenda_outlined),
-            selectedIcon: const Icon(Icons.view_agenda_rounded),
+          FloatingDestination(
+            icon: Icons.view_agenda_outlined,
+            selectedIcon: Icons.view_agenda_rounded,
             label: l10n.shelf,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.grid_view_outlined),
-            selectedIcon: const Icon(Icons.grid_view_rounded),
+          FloatingDestination(
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
             label: l10n.catalogue,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.calendar_today_outlined),
-            selectedIcon: const Icon(Icons.calendar_today),
+          FloatingDestination(
+            icon: Icons.calendar_today_outlined,
+            selectedIcon: Icons.calendar_today,
             label: l10n.playLog,
           ),
         ],
+        action: FloatingActionButton(
+          tooltip: l10n.detailLogPlay,
+          onPressed: _logPlay,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }

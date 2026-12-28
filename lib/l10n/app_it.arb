@@ -19,7 +19,7 @@
   "shelfTonightPlayers": "Giocatori",
   "shelfTonightTime": "Tempo disponibile",
   "shelfTonightAnyTime": "Qualsiasi",
-  "shelfTonightUpTo": "fino a {minutes} min",
+  "shelfTonightUpTo": "Fino a {minutes} min",
   "@shelfTonightUpTo": {
     "placeholders": {
       "minutes": { "type": "int" }
@@ -53,6 +53,8 @@
       "game": { "type": "String" }
     }
   },
+  "gamePickerHint": "Scegli il gioco a cui hai giocato.",
+  "gamePickerAllGames": "Tutti i giochi",
   "browseCatalogue": "Sfoglia il catalogo",
   "searchGames": "Cerca per titolo",
   "clearSearch": "Cancella la ricerca",

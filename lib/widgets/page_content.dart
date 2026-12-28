@@ -7,6 +7,9 @@ class PageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Content scrolls under the system navigation bar or a floating toolbar
+    // (see Scaffold.extendBody), but its end stays clear of both.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return SafeArea(
       top: false,
       bottom: false,
@@ -16,7 +19,7 @@ class PageContent extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
             primary: false,
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 24 + bottomInset),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: children,
           ),

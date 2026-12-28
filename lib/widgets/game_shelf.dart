@@ -190,36 +190,11 @@ class _ShelfGame extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Positioned(
-                          top: 3,
-                          bottom: 0,
-                          left: 3,
-                          right: 0,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF5B4840),
-                              borderRadius: BorderRadius.circular(4),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x55462F21),
-                                  blurRadius: 4,
-                                  offset: Offset(1, 2),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: AspectRatio(
-                            aspectRatio: 5 / 7,
-                            child: Opacity(
-                              opacity: dormant ? .45 : 1,
-                              child: ExcludeSemantics(
-                                child: GameCover(game: game),
-                              ),
-                            ),
-                          ),
+                        // Fading the box and its depth together washes it
+                        // out, instead of darkening the cover.
+                        Opacity(
+                          opacity: dormant ? .45 : 1,
+                          child: _BoxWithDepth(game: game),
                         ),
                         if (dormant)
                           const Positioned(
@@ -257,6 +232,48 @@ class _ShelfGame extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A game box standing on the shelf, with a darker side for depth.
+class _BoxWithDepth extends StatelessWidget {
+  const _BoxWithDepth({required this.game});
+
+  final BoardGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned(
+          top: 3,
+          bottom: 0,
+          left: 3,
+          right: 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xFF5B4840),
+              borderRadius: BorderRadius.circular(4),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x55462F21),
+                  blurRadius: 4,
+                  offset: Offset(1, 2),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: AspectRatio(
+            aspectRatio: 5 / 7,
+            child: ExcludeSemantics(child: GameCover(game: game)),
+          ),
+        ),
+      ],
     );
   }
 }
