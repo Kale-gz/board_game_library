@@ -234,7 +234,9 @@ class _GameSummary extends StatelessWidget {
             ),
             _Fact(
               icon: Icons.people_outline,
-              text: l10n.detailPlayerRange(game.minPlayers, game.maxPlayers),
+              text: game.minPlayers == game.maxPlayers
+                  ? l10n.detailPlayerCount(game.minPlayers)
+                  : l10n.detailPlayerRange(game.minPlayers, game.maxPlayers),
             ),
             _Fact(
               icon: Icons.schedule,
@@ -707,12 +709,12 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
       _saving = true;
       _storageError = false;
     });
-    final fields = Map<String, String>.of(
-      widget.store.fieldsFor(widget.game.id),
+    final saved = await widget.store.saveField(
+      widget.game.id,
+      originalName: widget.originalName,
+      name: _name.text.trim(),
+      value: _value.text.trim(),
     );
-    if (widget.originalName != null) fields.remove(widget.originalName);
-    fields[_name.text.trim()] = _value.text.trim();
-    final saved = await widget.store.setFields(widget.game.id, fields);
     if (!mounted) return;
     if (saved) {
       Navigator.of(context).pop();

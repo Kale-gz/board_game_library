@@ -12,6 +12,7 @@ void main() {
       write: (value) async {
         data = value;
       },
+      backup: (_) async {},
     );
     addTearDown(store.dispose);
     tester.binding.platformDispatcher.localesTestValue = [locale];
@@ -124,6 +125,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('shows a fixed player count without a range', (tester) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await startApp(tester, const Locale('en'));
+
+    await tester.tap(find.text('Browse the catalogue'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'jaipur');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jaipur'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 players'), findsOneWidget);
+    expect(find.text('2–2 players'), findsNothing);
+  });
+
+  testWidgets('offers an empty collection when saved data is unreadable', (
+    tester,
+  ) async {
+    var data = 'not json';
+    String? backup;
+    final store = CollectionStore(
+      read: () async => data,
+      write: (value) async {
+        data = value;
+      },
+      backup: (value) async {
+        backup = value;
+      },
+    );
+    addTearDown(store.dispose);
+    await tester.pumpWidget(MeepleShelfApp(store: store));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Your saved collection could not be opened.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Start with an empty collection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start fresh'));
+    await tester.pumpAndSettle();
+    expect(find.text('My library'), findsOneWidget);
+    expect(backup, 'not json');
+  });
 
   test('both locales provide update messages', () async {
     for (final language in ['en', 'it']) {

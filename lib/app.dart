@@ -27,6 +27,12 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
     super.dispose();
   }
 
+  Future<bool> _startFresh() async {
+    final started = await _store.startFresh();
+    if (started && mounted) setState(() => _load = _store.load());
+    return started;
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<void>(
@@ -61,6 +67,7 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
               ) =>
                 _LoadError(
                   onRetry: () => setState(() => _load = _store.load()),
+                  onStartFresh: _startFresh,
                 ),
               AsyncSnapshot(connectionState: ConnectionState.done) =>
                 AppUpdateListener(child: HomePage(store: _store)),
@@ -76,9 +83,39 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
 }
 
 class _LoadError extends StatelessWidget {
-  const _LoadError({required this.onRetry});
+  const _LoadError({required this.onRetry, required this.onStartFresh});
 
   final VoidCallback onRetry;
+  final Future<bool> Function() onStartFresh;
+
+  Future<void> _confirmStartFresh(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.startFreshTitle),
+        content: Text(l10n.startFreshBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.startFreshConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final started = await onStartFresh();
+    if (!context.mounted) return;
+    if (!started) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.storageError)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +130,11 @@ class _LoadError extends StatelessWidget {
               Text(l10n.loadError, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => _confirmStartFresh(context),
+                child: Text(l10n.loadErrorStartFresh),
+              ),
             ],
           ),
         ),

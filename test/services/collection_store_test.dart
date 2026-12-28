@@ -12,6 +12,7 @@ void main() {
         write: (value) async {
           saved = value;
         },
+        backup: (_) async {},
       );
 
       final original = open();
@@ -69,6 +70,7 @@ void main() {
         write: (_) async {
           if (fail) throw const FormatException('test write failure');
         },
+        backup: (_) async {},
       );
       addTearDown(store.dispose);
       await store.load();
@@ -79,4 +81,97 @@ void main() {
       expect(store.owns('azul'), isTrue);
     },
   );
+
+  test('a write that throws an Error still allows later saves', () async {
+    var fail = true;
+    final store = CollectionStore(
+      read: () async => null,
+      write: (_) async {
+        if (fail) throw StateError('test write error');
+      },
+      backup: (_) async {},
+    );
+    addTearDown(store.dispose);
+    await store.load();
+    expect(await store.toggleOwned('azul'), isFalse);
+    fail = false;
+    expect(await store.toggleOwned('azul'), isTrue);
+    expect(store.owns('azul'), isTrue);
+  });
+
+  test('editing a custom field keeps its position', () async {
+    final store = CollectionStore(
+      read: () async => null,
+      write: (_) async {},
+      backup: (_) async {},
+    );
+    addTearDown(store.dispose);
+    await store.load();
+    for (final name in ['Edition', 'Location', 'Price']) {
+      await store.saveField('azul', name: name, value: 'Original');
+    }
+
+    await store.saveField(
+      'azul',
+      originalName: 'Edition',
+      name: 'Edition',
+      value: 'Travel',
+    );
+    await store.saveField(
+      'azul',
+      originalName: 'Location',
+      name: 'Room',
+      value: 'Shelf B',
+    );
+
+    final fields = store.fieldsFor('azul');
+    expect(fields.keys, ['Edition', 'Room', 'Price']);
+    expect(fields, {
+      'Edition': 'Travel',
+      'Room': 'Shelf B',
+      'Price': 'Original',
+    });
+  });
+
+  test('starting fresh backs up unreadable data', () async {
+    var saved = '{"version": 99}';
+    String? backup;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (value) async {
+        backup = value;
+      },
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await expectLater(store.load(), throwsFormatException);
+    expect(await store.startFresh(), isTrue);
+    expect(backup, '{"version": 99}');
+    expect(await store.toggleOwned('azul'), isTrue);
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.owns('azul'), isTrue);
+  });
+
+  test('starting fresh keeps the saved data if the backup fails', () async {
+    var saved = 'not json';
+    final store = CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async => throw StateError('test backup error'),
+    );
+    addTearDown(store.dispose);
+    await expectLater(store.load(), throwsFormatException);
+    expect(await store.startFresh(), isFalse);
+    expect(saved, 'not json');
+    expect(await store.toggleOwned('azul'), isFalse);
+  });
 }

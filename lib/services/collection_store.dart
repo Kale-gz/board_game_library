@@ -8,20 +8,25 @@ class CollectionStore extends ChangeNotifier {
   CollectionStore({
     required Future<String?> Function() read,
     required Future<void> Function(String) write,
+    required Future<void> Function(String) backup,
   }) : _read = read,
-       _write = write;
+       _write = write,
+       _backup = backup;
 
   factory CollectionStore.local() {
     const key = 'meeple_shelf.collection';
+    const backupKey = 'meeple_shelf.collection.backup';
     final preferences = SharedPreferencesAsync();
     return CollectionStore(
       read: () => preferences.getString(key),
       write: (value) => preferences.setString(key, value),
+      backup: (value) => preferences.setString(backupKey, value),
     );
   }
 
   final Future<String?> Function() _read;
   final Future<void> Function(String) _write;
+  final Future<void> Function(String) _backup;
   _CollectionData _data = const _CollectionData();
   Future<void> _pendingWrite = Future<void>.value();
   bool _loaded = false;
@@ -40,6 +45,25 @@ class CollectionStore extends ChangeNotifier {
       );
     }
     _loaded = true;
+  }
+
+  /// Recovers from a failed [load]: copies the unreadable data to a backup,
+  /// then saves an empty collection. Returns false, leaving the saved data in
+  /// place, if the backup or the save fails.
+  Future<bool> startFresh() async {
+    assert(!_loaded, 'Only start fresh after load() fails.');
+    const empty = _CollectionData();
+    try {
+      final saved = await _read();
+      if (saved != null) await _backup(saved);
+      await _write(jsonEncode(empty.toJson()));
+    } catch (error) {
+      debugPrint('Could not start a new collection: $error');
+      return false;
+    }
+    _data = empty;
+    _loaded = true;
+    return true;
   }
 
   bool owns(String gameId) => _data.owned.contains(gameId);
@@ -82,6 +106,29 @@ class CollectionStore extends ChangeNotifier {
     });
   }
 
+  /// Adds a field, or replaces [originalName] without moving it in the list.
+  Future<bool> saveField(
+    String gameId, {
+    String? originalName,
+    required String name,
+    required String value,
+  }) {
+    return _save((data) {
+      final current = data.fields[gameId] ?? const <String, String>{};
+      final updated = <String, String>{};
+      for (final field in current.entries) {
+        // The edited field keeps its slot; a field with the new name merges.
+        if (field.key == originalName || field.key == name) {
+          updated[name] = value;
+        } else {
+          updated[field.key] = field.value;
+        }
+      }
+      updated[name] = value;
+      return data.copyWith(fields: {...data.fields, gameId: updated});
+    });
+  }
+
   Future<bool> setLanguage(String language) =>
       _save((data) => data.copyWith(language: language));
 
@@ -90,15 +137,18 @@ class CollectionStore extends ChangeNotifier {
 
   Future<bool> _save(_CollectionData Function(_CollectionData) update) {
     // Calculate each change from the most recent successfully saved snapshot.
+    // Any failure resolves to false: a thrown result would break every later
+    // save in the chain and leave callers waiting on a disabled control.
     final result = _pendingWrite.then((_) async {
       if (!_loaded || _disposed) return false;
-      final next = update(_data);
       try {
+        final next = update(_data);
         await _write(jsonEncode(next.toJson()));
-      } on Exception {
+        _data = next;
+      } catch (error) {
+        debugPrint('Could not save the collection: $error');
         return false;
       }
-      _data = next;
       if (!_disposed) notifyListeners();
       return true;
     });
