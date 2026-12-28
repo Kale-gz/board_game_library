@@ -13,8 +13,11 @@ import 'package:my_boardgame_app/services/play_share_service.dart';
 import 'package:my_boardgame_app/widgets/play_share_card.dart';
 
 /// Shares a PNG image; returns false if the user dismissed the share sheet.
-typedef ShareImage =
-    Future<bool> Function(Uint8List png, String fileName, Rect? origin);
+typedef ShareImage = Future<bool> Function(
+  Uint8List png,
+  String fileName,
+  Rect? origin,
+);
 
 /// Shows the share card for a play and hands it to the share sheet as a PNG.
 class PlaySharePreview extends StatefulWidget {
