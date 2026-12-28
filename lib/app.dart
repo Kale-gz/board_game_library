@@ -116,8 +116,9 @@ class _LoadError extends StatelessWidget {
     final started = await onStartFresh();
     if (!context.mounted) return;
     if (!started) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.storageError)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.storageError)));
     }
   }
 

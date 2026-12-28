@@ -149,9 +149,9 @@ class _GameDetailPageState extends State<GameDetailPage> {
                                     children: [
                                       Text(
                                         field.key,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleSmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
                                       ),
                                       const SizedBox(height: 4),
                                       Text(field.value),

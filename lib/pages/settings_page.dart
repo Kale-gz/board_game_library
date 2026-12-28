@@ -70,8 +70,9 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 20),
           Text(
             l10n.localData,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: colors.onSurfaceVariant),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
         ],
       ),
