@@ -133,28 +133,9 @@ class _ShelfPageState extends State<ShelfPage> {
     );
     return PageContent(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                _filter.isActive && owned.isNotEmpty
-                    ? l10n.shelfFitCount(games.length)
-                    : l10n.shelfCount(owned.length),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-            if (owned.isNotEmpty)
-              FilledButton.tonalIcon(
-                onPressed: widget.onBrowse,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.addGames),
-              ),
-          ],
-        ),
+        // Only the sort and filter controls sit above the shelf; games are
+        // added from the + button and counted below the shelf.
         if (owned.isNotEmpty) ...[
-          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -191,6 +172,18 @@ class _ShelfPageState extends State<ShelfPage> {
                 if (stats.isDormant(game.id, now)) game.id,
             },
           ),
+        if (games.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            _filter.isActive
+                ? l10n.shelfFitOfTotal(games.length, owned.length)
+                : l10n.shelfCount(owned.length),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
         if (owned.isEmpty) ...[
           const SizedBox(height: 28),
           Center(

@@ -16,7 +16,6 @@
   "shelfCount": "{count, plural, =0{No games on your shelf} =1{1 game on your shelf} other{{count} games on your shelf}}",
   "emptyShelf": "Room for your first game",
   "emptyShelfBody": "Find a game you own and add it to your shelf.",
-  "addGames": "Add games",
   "shelfSort": "Sort",
   "shelfSortTitle": "A–Z",
   "shelfSortRecent": "Recently added",
@@ -34,12 +33,6 @@
   },
   "shelfTonightShow": "Show games",
   "shelfTonightClear": "Clear",
-  "shelfFitCount": "{count, plural, =0{No games fit} =1{1 game fits} other{{count} games fit}}",
-  "@shelfFitCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "shelfNothingFits": "None of your games fit tonight.",
   "shelfPlays": "{count, plural, =1{1 play} other{{count} plays}}",
   "@shelfPlays": {
@@ -58,6 +51,23 @@
   "@shelfRemoved": {
     "placeholders": {
       "game": { "type": "String" }
+    }
+  },
+  "createMenu": "Log a play or add a game",
+  "addGameTitle": "Add a game",
+  "addGameHint": "Choose a game to put on your shelf.",
+  "addGameAllOwned": "Every game is already on your shelf.",
+  "shelfAdded": "{game} added to your shelf",
+  "@shelfAdded": {
+    "placeholders": {
+      "game": { "type": "String" }
+    }
+  },
+  "shelfFitOfTotal": "{count, plural, =1{1 of {total} games fits} other{{count} of {total} games fit}}",
+  "@shelfFitOfTotal": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
     }
   },
   "gamePickerHint": "Choose the game you played.",

@@ -9,6 +9,7 @@ import 'package:my_boardgame_app/pages/play_log_page.dart';
 import 'package:my_boardgame_app/pages/settings_page.dart';
 import 'package:my_boardgame_app/pages/shelf_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
+import 'package:my_boardgame_app/widgets/create_menu_button.dart';
 import 'package:my_boardgame_app/widgets/floating_navigation.dart';
 import 'package:my_boardgame_app/widgets/game_picker_sheet.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
@@ -64,6 +65,53 @@ class _HomePageState extends State<HomePage> {
     await showDialog<void>(
       context: context,
       builder: (context) => PlayDialog(game: game, store: widget.store),
+    );
+  }
+
+  /// Puts a game chosen from the catalogue on the shelf, with Undo.
+  Future<void> _addGame() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final store = widget.store;
+    final game = await showModalBottomSheet<BoardGame>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => GamePickerSheet(
+        store: store,
+        purpose: GamePickerPurpose.addToShelf,
+      ),
+    );
+    if (game == null || !mounted) return;
+    if (store.owns(game.id)) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    // Screen reader users keep Undo until they dismiss it.
+    final persist = MediaQuery.accessibleNavigationOf(context);
+    final added = await store.toggleOwned(game.id);
+    if (!messenger.mounted) return;
+    if (!added) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.shelfAdded(game.title)),
+        persist: persist,
+        showCloseIcon: persist,
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () async {
+            if (!store.owns(game.id)) return;
+            final undone = await store.toggleOwned(game.id);
+            if (!undone && messenger.mounted) {
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.storageError)),
+              );
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -167,11 +215,7 @@ class _HomePageState extends State<HomePage> {
             label: l10n.playLog,
           ),
         ],
-        action: FloatingActionButton(
-          tooltip: l10n.detailLogPlay,
-          onPressed: _logPlay,
-          child: const Icon(Icons.add),
-        ),
+        action: CreateMenuButton(onLogPlay: _logPlay, onAddGame: _addGame),
       ),
     );
   }

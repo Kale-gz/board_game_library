@@ -16,7 +16,6 @@
   "shelfCount": "{count, plural, =0{Nessun gioco in libreria} =1{1 gioco in libreria} other{{count} giochi in libreria}}",
   "emptyShelf": "C’è posto per il tuo primo gioco",
   "emptyShelfBody": "Cerca un gioco che possiedi e aggiungilo alla libreria.",
-  "addGames": "Aggiungi giochi",
   "shelfSort": "Ordina",
   "shelfSortTitle": "A–Z",
   "shelfSortRecent": "Aggiunti di recente",
@@ -34,12 +33,6 @@
   },
   "shelfTonightShow": "Mostra giochi",
   "shelfTonightClear": "Azzera",
-  "shelfFitCount": "{count, plural, =0{Nessun gioco adatto} =1{1 gioco adatto} other{{count} giochi adatti}}",
-  "@shelfFitCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "shelfNothingFits": "Nessuno dei tuoi giochi va bene per stasera.",
   "shelfPlays": "{count, plural, =1{1 partita} other{{count} partite}}",
   "@shelfPlays": {
@@ -60,6 +53,12 @@
       "game": { "type": "String" }
     }
   },
+  "createMenu": "Registra una partita o aggiungi un gioco",
+  "addGameTitle": "Aggiungi un gioco",
+  "addGameHint": "Scegli un gioco da mettere nella tua libreria.",
+  "addGameAllOwned": "Tutti i giochi sono già nella tua libreria.",
+  "shelfAdded": "{game} aggiunto alla libreria",
+  "shelfFitOfTotal": "{count, plural, =1{1 gioco su {total} va bene} other{{count} giochi su {total} vanno bene}}",
   "gamePickerHint": "Scegli il gioco a cui hai giocato.",
   "gamePickerAllGames": "Tutti i giochi",
   "browseCatalogue": "Sfoglia il catalogo",

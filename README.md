@@ -18,7 +18,7 @@ To create an installable debug APK, run `flutter build apk --debug`. The APK is 
 
 - Browse or search the included catalogue. Open a game and tap **Add to my shelf** to place its box on your shelf.
 - The shelf is the home screen. Sort it A–Z, by recently added or by most played, and use **Tonight** to see only the games that suit a number of players and the time you have. Each box shows how often it was played, and games not played for over six months look faded. Long-press a box to log a play, open the game or remove it from the shelf (with **Undo**).
-- Move between **Shelf**, **Catalogue** and **Plays** with the floating toolbar at the bottom. The **+** next to it logs a play from anywhere: choose the game (your shelf comes first), then fill in the play.
+- Move between **Shelf**, **Catalogue** and **Plays** with the floating toolbar at the bottom. The **+** next to it opens a small menu: **Log a play** (choose the game, your shelf first, then fill in the play) or **Add a game** (choose one that isn't on your shelf yet; **Undo** is offered).
 - You can also tap **Log a play** on any game's page. Only the date is required; you can add the number of players, their names and scores, the duration, outcome and notes.
 - Attach photos from your device when logging or editing a play. Tap a saved photo in the game's history or **Plays** tab to see it at a larger size.
 - To fix or remove a play, open the ⋮ menu next to it, on the game's page or in the **Plays** tab. A deleted play can be restored with **Undo**.

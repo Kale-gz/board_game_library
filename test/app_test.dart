@@ -482,7 +482,7 @@ void main() {
     expect(find.text('Azul'), findsNothing);
     expect(find.text('Codenames'), findsOneWidget);
     expect(find.text('7 Wonders'), findsOneWidget);
-    expect(find.text('2 games fit'), findsOneWidget);
+    expect(find.text('2 of 3 games fit'), findsOneWidget);
     expect(find.text('6 players'), findsOneWidget);
   });
 
@@ -531,14 +531,31 @@ void main() {
     expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
   });
 
-  testWidgets('opens the catalogue from Add games', (tester) async {
+  testWidgets('adds a game from the + menu and offers undo', (tester) async {
     final store = await startApp(tester, const Locale('en'));
-    await store.toggleOwned('azul');
+    await store.toggleOwned('codenames');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add games'));
+    await tester.tap(find.byTooltip('Log a play or add a game'));
     await tester.pumpAndSettle();
-    expect(find.text('Search by game title'), findsOneWidget);
+    await tester.tap(find.text('Add a game'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a game to put on your shelf.'), findsOneWidget);
+    // Games already on the shelf are not offered again.
+    final picker = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: picker, matching: find.text('Codenames')),
+      findsNothing,
+    );
+    await tester.tap(find.descendant(of: picker, matching: find.text('Azul')));
+    await tester.pumpAndSettle();
+    expect(store.owns('azul'), isTrue);
+    expect(find.text('Azul added to your shelf'), findsOneWidget);
+    expect(find.text('2 games on your shelf'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.owns('azul'), isFalse);
   });
 
   testWidgets('switches pages from the floating toolbar', (tester) async {
@@ -552,13 +569,15 @@ void main() {
     expect(find.text('Play journal'), findsOneWidget);
     await tester.tap(find.byTooltip('Shelf'));
     await tester.pumpAndSettle();
-    expect(find.text('No games on your shelf'), findsOneWidget);
+    expect(find.text('Room for your first game'), findsOneWidget);
   });
 
-  testWidgets('logs a play from the toolbar button', (tester) async {
+  testWidgets('logs a play from the + menu', (tester) async {
     final store = await startApp(tester, const Locale('en'));
 
-    await tester.tap(find.byTooltip('Log a play'));
+    await tester.tap(find.byTooltip('Log a play or add a game'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log a play'));
     await tester.pumpAndSettle();
     expect(find.text('Choose the game you played.'), findsOneWidget);
     await tester.tap(find.text('Azul'));

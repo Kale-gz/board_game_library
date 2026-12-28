@@ -39,6 +39,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked.value?.id, '7-wonders');
   });
+
+  testWidgets('offers only games not on the shelf when adding', (tester) async {
+    final store = await _openStore();
+    await store.toggleOwned('codenames');
+    await _openPicker(tester, store, purpose: GamePickerPurpose.addToShelf);
+
+    expect(find.text('Add a game'), findsOneWidget);
+    expect(find.text('On your shelf'), findsNothing);
+    expect(find.text('Codenames'), findsNothing);
+    expect(find.text('7 Wonders'), findsOneWidget);
+  });
 }
 
 Future<CollectionStore> _openStore() async {
@@ -55,8 +66,9 @@ Future<CollectionStore> _openStore() async {
 /// Opens the picker; the returned notifier receives the chosen game.
 Future<ValueNotifier<BoardGame?>> _openPicker(
   WidgetTester tester,
-  CollectionStore store,
-) async {
+  CollectionStore store, {
+  GamePickerPurpose purpose = GamePickerPurpose.logPlay,
+}) async {
   final picked = ValueNotifier<BoardGame?>(null);
   addTearDown(picked.dispose);
   await tester.pumpWidget(
@@ -71,7 +83,8 @@ Future<ValueNotifier<BoardGame?>> _openPicker(
               picked.value = await showModalBottomSheet<BoardGame>(
                 context: context,
                 isScrollControlled: true,
-                builder: (context) => GamePickerSheet(store: store),
+                builder: (context) =>
+                    GamePickerSheet(store: store, purpose: purpose),
               );
             },
             child: const Text('Pick a game'),

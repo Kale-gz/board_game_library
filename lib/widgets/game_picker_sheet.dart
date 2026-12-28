@@ -7,13 +7,27 @@ import 'package:my_boardgame_app/models/shelf_arrangement.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 
-/// Chooses the game for a new play: the games on the shelf first, most
+/// What a game is being chosen for in [GamePickerSheet].
+enum GamePickerPurpose {
+  /// Every game, the ones on the shelf first.
+  logPlay,
+
+  /// Only the games that are not on the shelf yet.
+  addToShelf,
+}
+
+/// Chooses a game, with search. For a new play the shelf comes first, most
 /// recently played at the top, then the rest of the catalogue. Closes with
 /// the chosen game.
 class GamePickerSheet extends StatefulWidget {
-  const GamePickerSheet({super.key, required this.store});
+  const GamePickerSheet({
+    super.key,
+    required this.store,
+    this.purpose = GamePickerPurpose.logPlay,
+  });
 
   final CollectionStore store;
+  final GamePickerPurpose purpose;
 
   @override
   State<GamePickerSheet> createState() => _GamePickerSheetState();
@@ -56,7 +70,8 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final store = widget.store;
-    final shelf = _shelfGames();
+    final adding = widget.purpose == GamePickerPurpose.addToShelf;
+    final shelf = adding ? const <BoardGame>[] : _shelfGames();
     final others = [
       for (final game in boardGameCatalogue)
         if (!store.owns(game.id) && gameMatchesSearch(game, _query)) game,
@@ -77,10 +92,13 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.detailLogPlay, style: theme.textTheme.titleLarge),
+                    Text(
+                      adding ? l10n.addGameTitle : l10n.detailLogPlay,
+                      style: theme.textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n.gamePickerHint,
+                      adding ? l10n.addGameHint : l10n.gamePickerHint,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -108,7 +126,7 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
                         _GameTile(game: game, onTap: () => pick(game)),
                     ],
                     if (others.isNotEmpty) ...[
-                      _SectionLabel(l10n.gamePickerAllGames),
+                      if (!adding) _SectionLabel(l10n.gamePickerAllGames),
                       for (final game in others)
                         _GameTile(game: game, onTap: () => pick(game)),
                     ],
@@ -116,7 +134,9 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
                       Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          l10n.noSearchResults,
+                          adding && _query.trim().isEmpty
+                              ? l10n.addGameAllOwned
+                              : l10n.noSearchResults,
                           textAlign: TextAlign.center,
                         ),
                       ),
