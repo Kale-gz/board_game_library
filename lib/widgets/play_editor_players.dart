@@ -2,22 +2,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 
-/// One editable player row. Every row counts as a player; the name and score
-/// stay optional.
+/// One editable player row. Every row counts as a player; the name, score
+/// and win stay optional.
 class PlayEditorParticipantDraft {
   PlayEditorParticipantDraft([PlayParticipant? participant])
     : name = TextEditingController(text: participant?.name),
-      score = TextEditingController(text: participant?.score?.toString());
+      score = TextEditingController(text: participant?.score?.toString()),
+      won = participant?.won ?? false;
 
   final TextEditingController name;
   final TextEditingController score;
   final nameFocus = FocusNode();
+  bool won;
 
-  bool get isBlank => name.text.trim().isEmpty && score.text.trim().isEmpty;
+  bool get isBlank =>
+      !won && name.text.trim().isEmpty && score.text.trim().isEmpty;
 
   PlayParticipant toParticipant() => PlayParticipant(
     name: name.text.trim(),
     score: parsePlayEditorScore(score.text),
+    won: won,
   );
 
   void dispose() {
@@ -33,7 +37,8 @@ num? parsePlayEditorScore(String value) {
 }
 
 /// The number of rows is the player count. Without rows, shortcuts for the
-/// game's player range add that many blank rows in one tap.
+/// game's player range add that many blank rows in one tap. A trophy on each
+/// row marks the winners.
 class PlayEditorPlayers extends StatelessWidget {
   const PlayEditorPlayers({
     super.key,
@@ -44,6 +49,7 @@ class PlayEditorPlayers extends StatelessWidget {
     required this.enabled,
     required this.onAdd,
     required this.onRemove,
+    required this.onToggleWinner,
     required this.onCountSelected,
   });
 
@@ -56,6 +62,7 @@ class PlayEditorPlayers extends StatelessWidget {
   final bool enabled;
   final VoidCallback onAdd;
   final ValueChanged<PlayEditorParticipantDraft> onRemove;
+  final ValueChanged<PlayEditorParticipantDraft> onToggleWinner;
   final ValueChanged<int> onCountSelected;
 
   /// Suggestions that start with [text], leaving out names used in other rows.
@@ -111,6 +118,7 @@ class PlayEditorPlayers extends StatelessWidget {
               enabled: enabled,
               options: (text) => _options(participant, text),
               onRemove: () => onRemove(participant),
+              onToggleWinner: () => onToggleWinner(participant),
             ),
           ),
         Align(
@@ -133,6 +141,7 @@ class _PlayerRow extends StatelessWidget {
     required this.enabled,
     required this.options,
     required this.onRemove,
+    required this.onToggleWinner,
   });
 
   final PlayEditorParticipantDraft participant;
@@ -140,6 +149,7 @@ class _PlayerRow extends StatelessWidget {
   final bool enabled;
   final Iterable<String> Function(String text) options;
   final VoidCallback onRemove;
+  final VoidCallback onToggleWinner;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +179,7 @@ class _PlayerRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         SizedBox(
-          width: 104,
+          width: 96,
           child: TextFormField(
             controller: participant.score,
             enabled: enabled,
@@ -191,6 +201,18 @@ class _PlayerRow extends StatelessWidget {
                   ? l10n.playPlayerScoreInvalid
                   : null;
             },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: IconButton(
+            onPressed: enabled ? onToggleWinner : null,
+            // Screen readers announce whether the toggle is selected.
+            isSelected: participant.won,
+            tooltip: l10n.playWinnerToggle(number),
+            icon: const Icon(Icons.emoji_events_outlined),
+            // Material 3 already shows a selected icon in the primary colour.
+            selectedIcon: const Icon(Icons.emoji_events),
           ),
         ),
         Padding(

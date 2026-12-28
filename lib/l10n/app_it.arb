@@ -157,7 +157,7 @@
       }
     }
   },
-  "detailStatisticsHint": "La percentuale include le partite con un esito registrato. Il tempo somma solo le durate registrate.",
+  "detailStatisticsHint": "La percentuale include le partite con un risultato per te: sei tra i giocatori e il risultato è indicato, oppure era registrato un risultato precedente. Il tempo somma solo le durate registrate.",
   "detailCustomFields": "I tuoi dettagli personalizzati",
   "detailCustomFieldsHint": "Annota dettagli come l’edizione o la posizione sullo scaffale.",
   "detailAddField": "Aggiungi un campo",
@@ -187,9 +187,7 @@
   "detailNoPlays": "Nessuna partita registrata.",
   "detailPlayDate": "Data della partita",
   "detailDurationOptional": "Durata in minuti (facoltativa)",
-  "detailOutcomeOptional": "Esito (facoltativo)",
   "detailNotesOptional": "Note (facoltative)",
-  "detailOutcomeUnrecorded": "Non registrato",
   "detailOutcomeWin": "Vittoria",
   "detailOutcomeLoss": "Sconfitta",
   "detailOutcomeDraw": "Pareggio",
@@ -230,6 +228,23 @@
   "playSectionWhen": "Quando",
   "playSectionPlayers": "Giocatori",
   "playSectionResult": "Risultato",
+  "playResultHint": "Tocca il trofeo accanto a ogni giocatore che ha vinto.",
+  "playResultNoPlayers": "Aggiungi i giocatori per indicare chi ha vinto.",
+  "playEarlierResultRemove": "Rimuovi il risultato precedente",
+  "playNobodyWon": "Nessuno ha vinto",
+  "playWinner": "Vincitore",
+  "playWinnerToggle": "Il giocatore {index} ha vinto",
+  "@playWinnerToggle": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playEarlierResult": "Risultato precedente: {result}. Un nuovo risultato lo sostituisce.",
+  "@playEarlierResult": {
+    "placeholders": {
+      "result": { "type": "String" }
+    }
+  },
   "playSectionNotes": "Note e foto",
   "playShare": "Condividi",
   "playShareTitle": "Condividi il risultato",

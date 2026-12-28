@@ -232,5 +232,16 @@ ThemeData _shelfTheme(ThemeColor color, Brightness brightness) {
       indicatorColor: scheme.secondaryContainer,
       elevation: 0,
     ),
+    // Menus share the rounded corners of the app's cards and fields.
+    popupMenuTheme: PopupMenuThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+      ),
+    ),
   );
 }

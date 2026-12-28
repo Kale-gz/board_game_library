@@ -199,7 +199,7 @@
       }
     }
   },
-  "detailStatisticsHint": "Win rate includes plays with a recorded outcome. Time totals only recorded durations.",
+  "detailStatisticsHint": "Win rate includes plays with a result for you: you are among the players and a result is marked, or an earlier single result was recorded. Time totals only recorded durations.",
   "detailCustomFields": "Your custom details",
   "detailCustomFieldsHint": "Record details such as the edition or shelf location.",
   "detailAddField": "Add a field",
@@ -229,9 +229,7 @@
   "detailNoPlays": "No plays logged yet.",
   "detailPlayDate": "Date played",
   "detailDurationOptional": "Duration in minutes (optional)",
-  "detailOutcomeOptional": "Outcome (optional)",
   "detailNotesOptional": "Notes (optional)",
-  "detailOutcomeUnrecorded": "Not recorded",
   "detailOutcomeWin": "Win",
   "detailOutcomeLoss": "Loss",
   "detailOutcomeDraw": "Draw",
@@ -282,6 +280,23 @@
   "playSectionWhen": "When",
   "playSectionPlayers": "Players",
   "playSectionResult": "Result",
+  "playResultHint": "Tap the trophy next to each player who won.",
+  "playResultNoPlayers": "Add the players to mark who won.",
+  "playEarlierResultRemove": "Remove earlier result",
+  "playNobodyWon": "Nobody won",
+  "playWinner": "Winner",
+  "playWinnerToggle": "Player {index} won",
+  "@playWinnerToggle": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "playEarlierResult": "Earlier result: {result}. A new result replaces it.",
+  "@playEarlierResult": {
+    "placeholders": {
+      "result": { "type": "String" }
+    }
+  },
   "playSectionNotes": "Notes and photos",
   "playShare": "Share",
   "playShareTitle": "Share result",

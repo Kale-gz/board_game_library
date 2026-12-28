@@ -151,12 +151,9 @@ class _PlayDetailPageState extends State<PlayDetailPage> {
   ) {
     final playerCount = play.playerCount;
     final duration = play.durationMinutes;
+    final result = playResultLabel(l10n, play);
     final facts = [
-      if (play.outcome != PlayOutcome.unrecorded)
-        IconFact(
-          icon: Icons.flag_outlined,
-          text: playOutcomeLabel(l10n, play.outcome),
-        ),
+      if (result != null) IconFact(icon: Icons.flag_outlined, text: result),
       if (playerCount != null)
         IconFact(
           icon: Icons.people_outline,

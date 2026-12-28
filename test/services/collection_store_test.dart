@@ -28,7 +28,7 @@ void main() {
             date: DateTime(2025, 10, 18),
             playerCount: 3,
             durationMinutes: 45,
-            outcome: PlayOutcome.win,
+            legacyOutcome: PlayOutcome.win,
             notes: 'Played with friends',
           ),
         ),
@@ -49,7 +49,7 @@ void main() {
       final recent = restored.playsFor('azul').first;
       expect(recent.playerCount, 3);
       expect(recent.durationMinutes, 45);
-      expect(recent.outcome, PlayOutcome.win);
+      expect(recent.legacyOutcome, PlayOutcome.win);
       expect(recent.notes, 'Played with friends');
       expect(restored.fieldsFor('azul'), {'Edition': 'Travel'});
       expect(restored.language, 'it');

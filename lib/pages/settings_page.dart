@@ -125,6 +125,7 @@ class _SettingSelect extends StatelessWidget {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          borderRadius: BorderRadius.circular(16),
           value: choices.containsKey(value) ? value : 'system',
           isDense: true,
           isExpanded: true,

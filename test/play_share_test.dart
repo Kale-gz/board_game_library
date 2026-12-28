@@ -16,7 +16,7 @@ import 'package:my_boardgame_app/widgets/play_share_preview.dart';
 final _azul = boardGameCatalogue.singleWhere((game) => game.id == 'azul');
 
 void main() {
-  testWidgets('ranks players by score and marks the winner', (tester) async {
+  testWidgets('lists the winners first with a trophy', (tester) async {
     await _pumpCard(
       tester,
       GamePlay(
@@ -26,7 +26,7 @@ void main() {
         participants: const [
           PlayParticipant(name: 'Bruno', score: 74),
           PlayParticipant(name: 'Carla'),
-          PlayParticipant(name: 'Ada', score: 87),
+          PlayParticipant(name: 'Ada', score: 87, won: true),
         ],
       ),
     );
@@ -40,6 +40,27 @@ void main() {
     double top(String name) => tester.getTopLeft(find.text(name)).dy;
     expect(top('Ada'), lessThan(top('Bruno')));
     expect(top('Bruno'), lessThan(top('Carla')));
+  });
+
+  testWidgets('shows a trophy only for marked winners', (tester) async {
+    await _pumpCard(
+      tester,
+      GamePlay(
+        gameId: 'azul',
+        date: DateTime(2026, 12, 14),
+        nobodyWon: true,
+        participants: const [
+          PlayParticipant(name: 'Bruno', score: 74),
+          PlayParticipant(name: 'Ada', score: 87),
+        ],
+      ),
+    );
+
+    // The highest score is not assumed to win: in some games the lowest does.
+    expect(find.byIcon(Icons.emoji_events), findsNothing);
+    expect(find.text('Nobody won'), findsOneWidget);
+    double top(String name) => tester.getTopLeft(find.text(name)).dy;
+    expect(top('Bruno'), lessThan(top('Ada')));
   });
 
   testWidgets('uses the game cover when the play has no photo', (tester) async {
@@ -98,12 +119,15 @@ void main() {
         date: DateTime(2026, 12, 14),
         participants: [
           for (var i = 1; i <= 20; i++)
-            PlayParticipant(name: 'Player name $i', score: i),
+            PlayParticipant(name: 'Player name $i', score: i, won: i == 20),
         ],
       ),
     );
 
+    // The winner moves up, so it is never one of the players left out.
     expect(find.text('Player name 20'), findsOneWidget);
+    expect(find.text('Player name 12'), findsOneWidget);
+    expect(find.text('Player name 13'), findsNothing);
     expect(find.text('+7 more'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

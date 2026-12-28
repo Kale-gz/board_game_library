@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+/// A result from the user's point of view.
 enum PlayOutcome { unrecorded, win, loss, draw }
 
 final _random = math.Random();
@@ -12,18 +13,26 @@ String _newLocalId() =>
 String newPlayPhotoId() => 'photo-${_newLocalId()}';
 
 class PlayParticipant {
-  const PlayParticipant({this.name = '', this.score});
+  const PlayParticipant({this.name = '', this.score, this.won = false});
 
   factory PlayParticipant.fromJson(Map<String, dynamic> json) =>
       PlayParticipant(
         name: json['name'] as String? ?? '',
         score: json['score'] as num?,
+        won: json['won'] == true,
       );
 
   final String name;
   final num? score;
 
-  Map<String, Object?> toJson() => {'name': name, 'score': score};
+  /// A play can have any number of winners, such as a tie or a co-op win.
+  final bool won;
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'score': score,
+    if (won) 'won': true,
+  };
 }
 
 class GamePlay {
@@ -37,7 +46,8 @@ class GamePlay {
     List<PlayParticipant> participants = const [],
     List<String> photoIds = const [],
     this.durationMinutes,
-    this.outcome = PlayOutcome.unrecorded,
+    this.nobodyWon = false,
+    this.legacyOutcome = PlayOutcome.unrecorded,
     this.notes = '',
   }) : id = id ?? _newLocalId(),
        participants = List.unmodifiable(participants),
@@ -57,7 +67,8 @@ class GamePlay {
       ],
       photoIds: (json['photoIds'] as List<dynamic>? ?? []).cast<String>(),
       durationMinutes: json['durationMinutes'] as int?,
-      outcome: PlayOutcome.values.byName(json['outcome'] as String),
+      nobodyWon: json['nobodyWon'] == true,
+      legacyOutcome: PlayOutcome.values.byName(json['outcome'] as String),
       notes: json['notes'] as String,
     );
   }
@@ -70,8 +81,51 @@ class GamePlay {
   final List<PlayParticipant> participants;
   final List<String> photoIds;
   final int? durationMinutes;
-  final PlayOutcome outcome;
+
+  /// Recorded with no winner at all, such as a lost co-op game.
+  final bool nobodyWon;
+
+  /// The single result plays had before winners could be marked. It stays
+  /// until the play is given winners or [nobodyWon]; new plays leave it
+  /// unrecorded.
+  final PlayOutcome legacyOutcome;
   final String notes;
+
+  bool get hasWinners => participants.any((player) => player.won);
+
+  /// The players worth listing (named, scored or winners): the winners first,
+  /// then the others in the order they were entered. The highest score is
+  /// not assumed to win, since in some games the lowest does. [index] is the
+  /// player's row, which names unnamed players ("Player 2").
+  List<({int index, PlayParticipant player})> get leaderboard {
+    final listed = [
+      for (final (index, player) in participants.indexed)
+        if (player.won || player.name.isNotEmpty || player.score != null)
+          (index: index, player: player),
+    ];
+    return [
+      ...listed.where((entry) => entry.player.won),
+      ...listed.where((entry) => !entry.player.won),
+    ];
+  }
+
+  /// The result for the player called [name] (the app's user), matched
+  /// without regard to case or surrounding spaces. Once winners or
+  /// [nobodyWon] are marked, a [name] that is missing or not among the
+  /// players has no result, so plays never count only as losses or only as
+  /// wins.
+  PlayOutcome outcomeFor(String? name) {
+    if (!nobodyWon && !hasWinners) return legacyOutcome;
+    final you = name?.trim().toLowerCase() ?? '';
+    final yours = [
+      for (final player in participants)
+        if (you.isNotEmpty && player.name.trim().toLowerCase() == you) player,
+    ];
+    if (yours.isEmpty) return PlayOutcome.unrecorded;
+    return yours.any((player) => player.won)
+        ? PlayOutcome.win
+        : PlayOutcome.loss;
+  }
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -82,7 +136,9 @@ class GamePlay {
       'participants': participants.map((player) => player.toJson()).toList(),
     if (photoIds.isNotEmpty) 'photoIds': photoIds,
     'durationMinutes': durationMinutes,
-    'outcome': outcome.name,
+    if (nobodyWon) 'nobodyWon': true,
+    // Always written, because older versions of the app require it.
+    'outcome': legacyOutcome.name,
     'notes': notes,
   };
 }

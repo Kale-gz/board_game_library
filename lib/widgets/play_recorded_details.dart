@@ -5,6 +5,7 @@ import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:my_boardgame_app/widgets/play_photo_gallery.dart';
 
+/// The players of a play, winners first with a trophy, and its photos.
 class PlayRecordedDetails extends StatelessWidget {
   const PlayRecordedDetails({
     super.key,
@@ -19,9 +20,7 @@ class PlayRecordedDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final players = play.participants.indexed
-        .where((entry) => entry.$2.name.isNotEmpty || entry.$2.score != null)
-        .toList();
+    final players = play.leaderboard;
     if (players.isEmpty && play.photoIds.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -38,12 +37,21 @@ class PlayRecordedDetails extends StatelessWidget {
           if (players.isNotEmpty) ...[
             Text(l10n.playPlayerDetails, style: theme.textTheme.titleSmall),
             const SizedBox(height: 6),
-            for (final (index, player) in players)
+            for (final (:index, :player) in players)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (player.won) ...[
+                      Icon(
+                        Icons.emoji_events,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                        semanticLabel: l10n.playWinner,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     Expanded(
                       child: Text(
                         player.name.isEmpty

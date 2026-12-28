@@ -11,13 +11,22 @@ import 'package:my_boardgame_app/widgets/play_editor_players.dart';
 import 'package:my_boardgame_app/widgets/play_photo_gallery.dart';
 import 'package:my_boardgame_app/widgets/storage_error_text.dart';
 
-String playOutcomeLabel(AppLocalizations l10n, PlayOutcome outcome) {
+/// The single result saved before winners could be marked, if any.
+String? _legacyOutcomeLabel(AppLocalizations l10n, PlayOutcome outcome) {
   return switch (outcome) {
-    PlayOutcome.unrecorded => l10n.detailOutcomeUnrecorded,
+    PlayOutcome.unrecorded => null,
     PlayOutcome.win => l10n.detailOutcomeWin,
     PlayOutcome.loss => l10n.detailOutcomeLoss,
     PlayOutcome.draw => l10n.detailOutcomeDraw,
   };
+}
+
+/// A result line for [play], or null when there is none or the trophies in
+/// the player list already show it.
+String? playResultLabel(AppLocalizations l10n, GamePlay play) {
+  if (play.nobodyWon) return l10n.playNobodyWon;
+  if (play.hasWinners) return null;
+  return _legacyOutcomeLabel(l10n, play.legacyOutcome);
 }
 
 /// Logs a new play of [game], or edits [play] when one is given.
@@ -46,7 +55,9 @@ class _PlayDialogState extends State<PlayDialog> {
   );
   late final _notes = TextEditingController(text: widget.play?.notes);
   late DateTime _date = widget.play?.date ?? DateUtils.dateOnly(DateTime.now());
-  late PlayOutcome _outcome = widget.play?.outcome ?? PlayOutcome.unrecorded;
+  late bool _nobodyWon = widget.play?.nobodyWon ?? false;
+  late PlayOutcome _legacyOutcome =
+      widget.play?.legacyOutcome ?? PlayOutcome.unrecorded;
   late final _participants = _initialParticipants();
   late final _knownNames = _namesFromEarlierPlays();
   late final _photoIds = [...?widget.play?.photoIds];
@@ -150,6 +161,33 @@ class _PlayDialogState extends State<PlayDialog> {
     });
   }
 
+  /// Winners and "nobody won" replace each other.
+  void _toggleWinner(PlayEditorParticipantDraft participant) {
+    setState(() {
+      participant.won = !participant.won;
+      if (participant.won) _nobodyWon = false;
+    });
+  }
+
+  void _setNobodyWon(bool nobodyWon) {
+    setState(() {
+      _nobodyWon = nobodyWon;
+      if (nobodyWon) {
+        for (final participant in _participants) {
+          participant.won = false;
+        }
+      }
+    });
+  }
+
+  void _removeLegacyOutcome() {
+    setState(() => _legacyOutcome = PlayOutcome.unrecorded);
+  }
+
+  /// Whether this edit records its own result, replacing an earlier one.
+  bool get _resultMarked =>
+      _nobodyWon || _participants.any((participant) => participant.won);
+
   void _removeParticipant(PlayEditorParticipantDraft participant) {
     setState(() => _participants.remove(participant));
     // The removed row can remain mounted until this frame is rebuilt.
@@ -212,7 +250,10 @@ class _PlayDialogState extends State<PlayDialog> {
           ],
           photoIds: List<String>.of(_photoIds),
           durationMinutes: int.tryParse(_duration.text.trim()),
-          outcome: _outcome,
+          nobodyWon: _nobodyWon,
+          legacyOutcome: _resultMarked
+              ? PlayOutcome.unrecorded
+              : _legacyOutcome,
           notes: _notes.text.trim(),
         ),
         newPhotos: Map<String, Uint8List>.of(_newPhotos),
@@ -297,6 +338,10 @@ class _PlayDialogState extends State<PlayDialog> {
   List<Widget> _fields(BuildContext context, AppLocalizations l10n) {
     final textTheme = Theme.of(context).textTheme;
     final photosLocked = _saving || _photoBusy;
+    // An earlier single result stays until this edit marks a new one.
+    final earlier = _resultMarked
+        ? null
+        : _legacyOutcomeLabel(l10n, _legacyOutcome);
     return [
       Text(widget.game.title, style: textTheme.titleMedium),
       const SizedBox(height: 4),
@@ -328,27 +373,34 @@ class _PlayDialogState extends State<PlayDialog> {
         enabled: !_saving,
         onAdd: _addParticipant,
         onRemove: _removeParticipant,
+        onToggleWinner: _toggleWinner,
         onCountSelected: _selectPlayerCount,
       ),
       _SectionTitle(l10n.playSectionResult),
-      DropdownButtonFormField<PlayOutcome>(
-        initialValue: _outcome,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: l10n.detailOutcomeOptional),
-        items: PlayOutcome.values.map((outcome) {
-          return DropdownMenuItem(
-            value: outcome,
-            child: Text(playOutcomeLabel(l10n, outcome)),
-          );
-        }).toList(),
-        onChanged: _saving
-            ? null
-            : (outcome) {
-                if (outcome != null) {
-                  setState(() => _outcome = outcome);
-                }
-              },
+      Text(
+        _participants.isEmpty ? l10n.playResultNoPlayers : l10n.playResultHint,
+        style: textTheme.bodySmall,
       ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: FilterChip(
+          label: Text(l10n.playNobodyWon),
+          selected: _nobodyWon,
+          onSelected: _saving ? null : _setNobodyWon,
+        ),
+      ),
+      if (earlier != null) ...[
+        const SizedBox(height: 8),
+        Text(l10n.playEarlierResult(earlier), style: textTheme.bodySmall),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: _saving ? null : _removeLegacyOutcome,
+            child: Text(l10n.playEarlierResultRemove),
+          ),
+        ),
+      ],
       _SectionTitle(l10n.playSectionNotes),
       TextFormField(
         controller: _notes,

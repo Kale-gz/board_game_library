@@ -70,6 +70,84 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('marks any number of winners, or nobody', (tester) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await _pumpEditorHost(tester, store);
+
+    await _tap(tester, find.text('Open editor'));
+    expect(find.text('Add the players to mark who won.'), findsOneWidget);
+    await _tap(tester, find.widgetWithText(ActionChip, '3'));
+    await _enter(tester, find.widgetWithText(TextFormField, 'Player 1'), 'Ada');
+    await _tap(tester, find.byTooltip('Player 1 won'));
+    await _tap(tester, find.byTooltip('Player 3 won'));
+    await _tap(tester, find.text('Save play'));
+
+    final play = store.plays.single;
+    expect(play.playerCount, 3);
+    // The unnamed third player is kept because they won.
+    expect(play.participants.map((player) => player.won), [true, false, true]);
+    expect(play.nobodyWon, isFalse);
+
+    // "Nobody won" and the trophies replace each other.
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.widgetWithText(FilterChip, 'Nobody won'));
+    await _tap(tester, find.text('Save play'));
+    expect(store.plays.single.nobodyWon, isTrue);
+    expect(store.plays.single.hasWinners, isFalse);
+
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.byTooltip('Player 2 won'));
+    await _tap(tester, find.text('Save play'));
+    expect(store.plays.single.nobodyWon, isFalse);
+    expect(store.plays.single.participants.map((player) => player.won), [
+      false,
+      true,
+    ]);
+  });
+
+  testWidgets('keeps an earlier result until it is replaced or removed', (
+    tester,
+  ) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await store.savePlay(
+      GamePlay(
+        gameId: 'azul',
+        date: DateTime(2025, 3, 1),
+        playerCount: 2,
+        legacyOutcome: PlayOutcome.win,
+      ),
+    );
+    await _pumpEditorHost(tester, store);
+
+    await _tap(tester, find.text('Open editor'));
+    expect(
+      find.text('Earlier result: Win. A new result replaces it.'),
+      findsOneWidget,
+    );
+    await _tap(tester, find.text('Save play'));
+    final play = store.plays.single;
+    expect(play.legacyOutcome, PlayOutcome.win);
+
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.byTooltip('Player 1 won'));
+    expect(find.textContaining('Earlier result'), findsNothing);
+    await _tap(tester, find.text('Save play'));
+    expect(store.plays.single.legacyOutcome, PlayOutcome.unrecorded);
+    expect(store.plays.single.hasWinners, isTrue);
+
+    // A wrong earlier result can be removed without recording a new one.
+    await store.savePlay(play);
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.text('Remove earlier result'));
+    expect(find.textContaining('Earlier result'), findsNothing);
+    await _tap(tester, find.text('Save play'));
+    expect(store.plays.single.legacyOutcome, PlayOutcome.unrecorded);
+    expect(store.plays.single.hasWinners, isFalse);
+    expect(store.plays.single.nobodyWon, isFalse);
+  });
+
   testWidgets('suggests player names from earlier plays', (tester) async {
     final store = await _openStore();
     addTearDown(store.dispose);

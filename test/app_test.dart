@@ -605,6 +605,19 @@ void main() {
     expect(find.text('My shelf'), findsNothing);
   });
 
+  testWidgets('gives pop-up menus rounded corners', (tester) async {
+    await startApp(tester, const Locale('en'));
+    final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
+
+    // Menus such as the sort and the ⋮ menus.
+    expect(theme.popupMenuTheme.shape, isA<RoundedRectangleBorder>());
+    // Anchored menus such as the + menu.
+    expect(
+      theme.menuTheme.style?.shape?.resolve(const <WidgetState>{}),
+      isA<RoundedRectangleBorder>(),
+    );
+  });
+
   testWidgets('opens the collection when loading is retried', (tester) async {
     var fail = true;
     final store = CollectionStore(

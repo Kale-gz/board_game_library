@@ -169,6 +169,11 @@ class PlayShareCard extends StatelessWidget {
                             icon: Icons.calendar_today,
                             text: DateFormat.yMMMd(locale).format(play.date),
                           ),
+                          if (play.nobodyWon)
+                            _Detail(
+                              icon: Icons.flag_outlined,
+                              text: l10n.playNobodyWon,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -191,37 +196,17 @@ class PlayShareCard extends StatelessWidget {
     );
   }
 
-  /// Players with a name or score, highest score first. Players without a
-  /// score keep their recorded order after the others.
+  /// The play's leaderboard: winners first, then the others in the order
+  /// they were entered.
   List<_ScoreRow> _rows(AppLocalizations l10n, NumberFormat numbers) {
-    final players = [
-      for (final (index, player) in play.participants.indexed)
-        if (player.name.isNotEmpty || player.score != null)
-          (index: index, player: player),
-    ];
-    players.sort((a, b) {
-      final scoreA = a.player.score;
-      final scoreB = b.player.score;
-      if (scoreA != scoreB) {
-        if (scoreA == null) return 1;
-        if (scoreB == null) return -1;
-        return scoreB.compareTo(scoreA);
-      }
-      return a.index.compareTo(b.index);
-    });
-    final scores = [for (final entry in players) ?entry.player.score];
-    // A winner needs someone to beat: at least two recorded scores.
-    final best = scores.length < 2
-        ? null
-        : scores.reduce((a, b) => a > b ? a : b);
     final rows = <_ScoreRow>[];
-    for (final (:index, :player) in players) {
+    for (final (:index, :player) in play.leaderboard) {
       final score = player.score;
       rows.add(
         _ScoreRow(
           player.name.isEmpty ? l10n.playPlayerNumber(index + 1) : player.name,
           score: score == null ? null : numbers.format(score),
-          winner: best != null && score == best,
+          winner: player.won,
         ),
       );
     }

@@ -341,9 +341,12 @@ class _GameStatistics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final wins = plays.where((play) => play.outcome == PlayOutcome.win).length;
-    final recorded = plays
-        .where((play) => play.outcome != PlayOutcome.unrecorded)
+    // Until the profile names the user, only results saved before winners
+    // could be marked say how the user did.
+    final outcomes = [for (final play in plays) play.outcomeFor(null)];
+    final wins = outcomes.where((outcome) => outcome == PlayOutcome.win).length;
+    final recorded = outcomes
+        .where((outcome) => outcome != PlayOutcome.unrecorded)
         .length;
     final minutes = plays.fold<int>(
       0,
@@ -428,6 +431,7 @@ class _PlayHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final date = MaterialLocalizations.of(context).formatFullDate(play.date);
+    final result = playResultLabel(l10n, play);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -451,10 +455,8 @@ class _PlayHistoryCard extends StatelessWidget {
               spacing: 16,
               runSpacing: 10,
               children: [
-                IconFact(
-                  icon: Icons.flag_outlined,
-                  text: playOutcomeLabel(l10n, play.outcome),
-                ),
+                if (result != null)
+                  IconFact(icon: Icons.flag_outlined, text: result),
                 if (play.playerCount != null)
                   IconFact(
                     icon: Icons.people_outline,
