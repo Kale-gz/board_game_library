@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/app.dart';
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
@@ -11,7 +10,6 @@ import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/pages/import_play_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
-import 'package:my_boardgame_app/widgets/play_actions.dart';
 
 /// Ada's play of Azul, as her friend Bruno would receive it.
 final _adasPlay = GamePlay(
@@ -26,21 +24,6 @@ final _adasPlay = GamePlay(
 );
 
 void main() {
-  test('writes a message that people without the app can read', () async {
-    // Outside a widget test, date formats are not loaded yet.
-    await initializeDateFormatting('en');
-    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    final message = sharedPlayMessage(
-      l10n,
-      'en',
-      catalogueGameById('azul')!,
-      _adasPlay,
-    );
-
-    expect(message, startsWith('🎲 Azul · Dec 20, 2026\n🏆 Ada 87 · Bru 74\n'));
-    expect(SharedPlay.parse(message).sourceId, 'ada-play-1');
-  });
-
   testWidgets('opens a shared link and imports it as the user', (tester) async {
     final links = StreamController<Uri>();
     addTearDown(links.close);

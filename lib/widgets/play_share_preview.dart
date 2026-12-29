@@ -8,15 +8,23 @@ import 'package:flutter/rendering.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:my_boardgame_app/services/play_share_service.dart';
 import 'package:my_boardgame_app/widgets/play_share_card.dart';
 
-/// Shares a PNG image; returns false if the user dismissed the share sheet.
+/// Shares a PNG image with an optional text; returns false if the user
+/// dismissed the share sheet.
 typedef ShareImage =
-    Future<bool> Function(Uint8List png, String fileName, Rect? origin);
+    Future<bool> Function(
+      Uint8List png,
+      String fileName,
+      String? text,
+      Rect? origin,
+    );
 
-/// Shows the share card for a play and hands it to the share sheet as a PNG.
+/// Shows the share card for a play and hands it to the share sheet as a PNG,
+/// with the play's link as text so that friends can import it.
 class PlaySharePreview extends StatefulWidget {
   const PlaySharePreview({
     super.key,
@@ -101,6 +109,16 @@ class _PlaySharePreviewState extends State<PlaySharePreview> {
     }
   }
 
+  /// The link friends import the play with; none for a play that a link
+  /// cannot carry, such as one with very long names.
+  String? get _link {
+    try {
+      return SharedPlay.link(widget.play, widget.game).toString();
+    } on FormatException {
+      return null;
+    }
+  }
+
   String get _fileName {
     final day = widget.play.date.toIso8601String().substring(0, 10);
     return 'meeple-shelf-${widget.game.id}-$day.png';
@@ -120,7 +138,7 @@ class _PlaySharePreviewState extends State<PlaySharePreview> {
     try {
       final image = await card.toImage(pixelRatio: PlayShareCard.pixelRatio);
       final png = await _encodePng(image);
-      final shared = await widget.share(png, _fileName, origin);
+      final shared = await widget.share(png, _fileName, _link, origin);
       if (!mounted) return;
       if (shared) {
         Navigator.of(context).pop();

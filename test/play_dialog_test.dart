@@ -7,6 +7,7 @@ import 'package:image/image.dart' as image;
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/player_group.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
 
@@ -242,6 +243,80 @@ void main() {
       'Ada',
       'Bruno',
     ]);
+  });
+
+  testWidgets('adds people and groups with one tap', (tester) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    for (final (day, names) in [
+      (11, ['Ada', 'Bruno']),
+      (12, ['Ada']),
+    ]) {
+      await store.savePlay(
+        GamePlay(
+          gameId: 'azul',
+          date: DateTime(2025, 10, day),
+          participants: [for (final name in names) PlayParticipant(name: name)],
+        ),
+      );
+    }
+    await store.addContact('Dario');
+    await store.saveGroup(
+      const PlayerGroup(
+        id: 'group-1',
+        name: 'Friday crew',
+        members: ['Bruno', 'Carla'],
+      ),
+    );
+    await _pumpEditorHost(tester, store, editFirstPlay: false);
+    await _tap(tester, find.text('Open editor'));
+
+    // Groups first, then people: most plays first, then contacts.
+    final labels = [
+      for (final chip in tester.widgetList<ActionChip>(find.byType(ActionChip)))
+        if (chip.label case Text(:final data?)) data,
+    ];
+    final quick = labels.skipWhile((label) => label != 'Friday crew');
+    expect(quick.take(4), ['Friday crew', 'Ada', 'Bruno', 'Dario']);
+
+    await _tap(tester, find.widgetWithText(ActionChip, 'Bruno'));
+    expect(find.widgetWithText(TextFormField, 'Bruno'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Bruno'), findsNothing);
+    // The group adds whoever is missing.
+    await _tap(tester, find.widgetWithText(ActionChip, 'Friday crew'));
+    await _tap(tester, find.text('Save play'));
+    expect(store.plays.first.participants.map((player) => player.name), [
+      'Bruno',
+      'Carla',
+    ]);
+  });
+
+  testWidgets('saves the players as a group', (tester) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await _pumpEditorHost(tester, store, editFirstPlay: false);
+
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.widgetWithText(ActionChip, '2'));
+    await _enter(tester, find.widgetWithText(TextFormField, 'Player 1'), 'Ada');
+    await _enter(
+      tester,
+      find.widgetWithText(TextFormField, 'Player 2'),
+      'Bruno',
+    );
+    await _tap(tester, find.text('Save as group'));
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(TextField, 'Group name'),
+      ),
+      'Duo',
+    );
+    await _tap(tester, find.text('Save'));
+
+    final group = store.groups.single;
+    expect(group.name, 'Duo');
+    expect(group.members, ['Ada', 'Bruno']);
   });
 
   testWidgets('suggests player names from earlier plays', (tester) async {

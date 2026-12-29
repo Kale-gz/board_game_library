@@ -8,6 +8,7 @@ import 'package:image/image.dart' as image;
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 import 'package:my_boardgame_app/widgets/play_share_card.dart';
@@ -158,12 +159,17 @@ void main() {
     }
   });
 
-  testWidgets('shares the card as a 1400 × 800 PNG image', (tester) async {
+  testWidgets('shares the card as a 1400 × 800 PNG image with its link', (
+    tester,
+  ) async {
     Uint8List? shared;
     String? sharedName;
-    await _openPreview(tester, _scoredPlay(), (png, fileName, origin) async {
+    String? sharedText;
+    final play = _scoredPlay();
+    await _openPreview(tester, play, (png, fileName, text, origin) async {
       shared = png;
       sharedName = fileName;
+      sharedText = text;
       return true;
     });
     await _tapShare(tester, () => shared != null);
@@ -172,6 +178,9 @@ void main() {
     expect(decoded?.width, 1400);
     expect(decoded?.height, 800);
     expect(sharedName, 'meeple-shelf-azul-2026-12-14.png');
+    // Only the link goes along with the image, for friends to import.
+    expect(sharedText, startsWith('meepleshelf://play?d='));
+    expect(SharedPlay.parse(sharedText!).sourceId, play.id);
     expect(find.text('Share result'), findsNothing);
   });
 
@@ -179,7 +188,12 @@ void main() {
     tester,
   ) async {
     var attempts = 0;
-    await _openPreview(tester, _scoredPlay(), (png, fileName, origin) async {
+    await _openPreview(tester, _scoredPlay(), (
+      png,
+      fileName,
+      text,
+      origin,
+    ) async {
       attempts++;
       return false;
     });
@@ -191,7 +205,12 @@ void main() {
 
   testWidgets('explains when the image cannot be shared', (tester) async {
     var attempts = 0;
-    await _openPreview(tester, _scoredPlay(), (png, fileName, origin) async {
+    await _openPreview(tester, _scoredPlay(), (
+      png,
+      fileName,
+      text,
+      origin,
+    ) async {
       attempts++;
       throw StateError('test share error');
     });

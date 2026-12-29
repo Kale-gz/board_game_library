@@ -3,27 +3,26 @@ import 'dart:ui';
 
 import 'package:share_plus/share_plus.dart';
 
-/// Opens the platform share sheet with a generated PNG image. Returns false
-/// when the user dismissed the sheet without choosing where to share it.
+/// Opens the platform share sheet with a generated PNG image and, when
+/// given, a [text] such as the play's link. Returns false when the user
+/// dismissed the sheet without choosing where to share it. Some apps keep
+/// only the image.
 ///
 /// [origin] anchors the share popover on iPad. Web browsers without the Web
 /// Share API download the image instead.
-Future<bool> sharePngImage(Uint8List png, String fileName, Rect? origin) async {
+Future<bool> sharePngImage(
+  Uint8List png,
+  String fileName,
+  String? text,
+  Rect? origin,
+) async {
   final result = await SharePlus.instance.share(
     ShareParams(
+      text: text,
       files: [XFile.fromData(png, mimeType: 'image/png')],
       fileNameOverrides: [fileName],
       sharePositionOrigin: origin,
     ),
-  );
-  return result.status != ShareResultStatus.dismissed;
-}
-
-/// Opens the platform share sheet with a text message, such as a play link.
-/// Returns false when the sheet was dismissed.
-Future<bool> shareText(String text, Rect? origin) async {
-  final result = await SharePlus.instance.share(
-    ShareParams(text: text, sharePositionOrigin: origin),
   );
   return result.status != ShareResultStatus.dismissed;
 }

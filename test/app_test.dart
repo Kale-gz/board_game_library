@@ -215,8 +215,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsNothing);
-    expect(find.text('Share image'), findsNothing);
-    expect(find.text('Share link'), findsNothing);
+    expect(find.text('Share'), findsNothing);
     expect(find.text('Delete'), findsOneWidget);
   });
 
@@ -231,8 +230,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
-    expect(find.text('Share link'), findsOneWidget);
-    await tester.tap(find.text('Share image'));
+    await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
     expect(find.text('Share result'), findsOneWidget);
   });
@@ -307,11 +305,7 @@ void main() {
     await tester.pumpAndSettle();
     await openPlay(tester, 'Azul');
 
-    // Share offers the image or a link to import.
     await tester.tap(find.byTooltip('Share'));
-    await tester.pumpAndSettle();
-    expect(find.text('Share link'), findsOneWidget);
-    await tester.tap(find.text('Share image'));
     await tester.pumpAndSettle();
     expect(find.text('Share result'), findsOneWidget);
     await tester.tap(find.text('Cancel'));

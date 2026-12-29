@@ -436,10 +436,6 @@
   "playerMergeConfirm": "Unisci",
   "playerRenamed": "Nome aggiornato in tutte le partite",
   "playerNoPlays": "Non ci sono più partite con questo giocatore.",
-  "playShareLink": "Condividi link",
-  "playShareImage": "Condividi immagine",
-  "playShareLinkError": "Questa partita non si può condividere come link: un nome o un titolo è troppo lungo.",
-  "playLinkInvite": "Per aggiungerla a Meeple Shelf, copia questo messaggio e scegli + → Importa una partita.",
   "playImportTitle": "Importa una partita",
   "playImportHint": "Incolla il link condiviso da un amico, o tutto il suo messaggio.",
   "playImportLink": "Link o messaggio",
@@ -491,6 +487,44 @@
     }
   },
   "playOrderHint": "Trascina le maniglie per mettere i giocatori in ordine di arrivo.",
+  "playersAddPerson": "Aggiungi una persona",
+  "playersPersonName": "Nome",
+  "playersPersonExists": "{name} è già nella tua lista.",
+  "@playersPersonExists": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "playersNoPlaysYet": "Ancora nessuna partita",
+  "playersDeletePerson": "Elimina {name}",
+  "@playersDeletePerson": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "playersGroups": "Gruppi",
+  "playersPeople": "Persone",
+  "playersNewGroup": "Nuovo gruppo",
+  "playersEditGroup": "Modifica gruppo",
+  "playersGroupName": "Nome del gruppo",
+  "playersGroupNameRequired": "Dai un nome al gruppo.",
+  "playersGroupMembers": "Componenti",
+  "playersGroupNeedsMembers": "Scegli almeno due persone.",
+  "playersDeleteGroup": "Elimina gruppo",
+  "playQuickAdd": "Aggiungi velocemente",
+  "playQuickAddMore": "Altri {count}",
+  "@playQuickAddMore": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "playSaveGroup": "Salva come gruppo",
+  "playGroupSaved": "Gruppo “{name}” salvato",
+  "@playGroupSaved": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "playNobodyWon": "Nessuno ha vinto",
   "playWinner": "Vincitore",
   "playWinnerToggle": "Il giocatore {index} ha vinto",

@@ -3,13 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/player_group.dart';
 import 'package:my_boardgame_app/models/player_stats.dart';
 import 'package:my_boardgame_app/pages/game_stats_page.dart';
 import 'package:my_boardgame_app/pages/player_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 import 'package:my_boardgame_app/widgets/page_content.dart';
+import 'package:my_boardgame_app/widgets/player_group_dialog.dart';
 import 'package:my_boardgame_app/widgets/profile_avatar.dart';
+import 'package:my_boardgame_app/widgets/text_entry_dialog.dart';
 
 enum _StatsView { games, players }
 
@@ -81,33 +84,142 @@ class _StatsPageState extends State<StatsPage> {
     );
   }
 
+  /// Saves someone who has not played yet, so the match form offers them.
+  Future<void> _addPerson() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final store = widget.store;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => TextEntryDialog(
+        title: l10n.playersAddPerson,
+        initial: '',
+        hint: l10n.playersPersonName,
+        capitalization: TextCapitalization.words,
+      ),
+    );
+    if (name == null || name.isEmpty) return;
+    final key = name.toLowerCase();
+    final known = [
+      store.profileName,
+      ...store.people,
+    ].any((person) => person.trim().toLowerCase() == key);
+    if (known) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.playersPersonExists(name))),
+      );
+      return;
+    }
+    if (!await store.addContact(name) && messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
+    }
+  }
+
+  Future<void> _removePerson(String name) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await widget.store.removeContact(name) && messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
+    }
+  }
+
+  Future<void> _editGroup([PlayerGroup? group]) {
+    return showDialog<PlayerGroup>(
+      context: context,
+      builder: (context) =>
+          PlayerGroupDialog(store: widget.store, group: group),
+    );
+  }
+
   List<Widget> _players(AppLocalizations l10n, ColorScheme colors) {
     final store = widget.store;
     final players = PlayerStats.all(store.plays, store.profileName);
-    if (players.isEmpty) {
-      return [
+    final unplayed = store.unplayedContacts;
+    final groups = store.groups;
+    final hasName = store.profileName.trim().isNotEmpty;
+    return [
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          OutlinedButton.icon(
+            onPressed: _addPerson,
+            icon: const Icon(Icons.person_add_alt_1_outlined),
+            label: Text(l10n.playersAddPerson),
+          ),
+          OutlinedButton.icon(
+            onPressed: _editGroup,
+            icon: const Icon(Icons.group_add_outlined),
+            label: Text(l10n.playersNewGroup),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      if (players.isEmpty && unplayed.isEmpty && groups.isEmpty)
         _EmptyCard(
           icon: Icons.people_outline,
           text: l10n.playersEmpty,
           color: colors.primary,
-        ),
-      ];
-    }
-    final hasName = store.profileName.trim().isNotEmpty;
-    return [
-      for (final player in players)
-        Padding(
-          key: ValueKey(player.key),
-          padding: const EdgeInsets.only(bottom: 8),
-          child: _PlayerTile(
-            player: player,
-            showRecord: hasName,
-            onTap: () => _push(
-              'player',
-              (context) => PlayerPage(store: store, name: player.name),
+        )
+      else ...[
+        if (groups.isNotEmpty) ...[
+          _ListHeading(l10n.playersGroups),
+          for (final group in groups)
+            Padding(
+              key: ValueKey(group.id),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  onTap: () => _editGroup(group),
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.groups_outlined),
+                  ),
+                  title: Text(group.name),
+                  subtitle: Text(group.members.join(', ')),
+                  trailing: const Icon(Icons.edit_outlined),
+                ),
+              ),
+            ),
+          if (players.isNotEmpty || unplayed.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _ListHeading(l10n.playersPeople),
+          ],
+        ],
+        for (final player in players)
+          Padding(
+            key: ValueKey(player.key),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _PlayerTile(
+              player: player,
+              showRecord: hasName,
+              onTap: () => _push(
+                'player',
+                (context) => PlayerPage(store: store, name: player.name),
+              ),
             ),
           ),
-        ),
+        for (final name in unplayed)
+          Padding(
+            key: ValueKey('contact-$name'),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Card(
+              child: ListTile(
+                // The title names the person for screen readers.
+                leading: ExcludeSemantics(
+                  child: CircleAvatar(child: Text(profileInitials(name))),
+                ),
+                title: Text(name),
+                subtitle: Text(l10n.playersNoPlaysYet),
+                trailing: IconButton(
+                  onPressed: () => _removePerson(name),
+                  tooltip: l10n.playersDeletePerson(name),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ),
+            ),
+          ),
+      ],
     ];
   }
 
@@ -146,6 +258,23 @@ class _StatsPageState extends State<StatsPage> {
           ),
         ),
     ];
+  }
+}
+
+class _ListHeading extends StatelessWidget {
+  const _ListHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    );
   }
 }
 

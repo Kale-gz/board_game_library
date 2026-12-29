@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/player_group.dart';
 
 /// One editable player row. Every row counts as a player; the name, score
 /// and win stay optional.
@@ -46,11 +47,15 @@ class PlayEditorPlayers extends StatelessWidget {
     required this.participants,
     required this.suggestions,
     required this.profileName,
+    required this.people,
+    required this.groups,
     required this.minPlayers,
     required this.maxPlayers,
     required this.enabled,
     required this.onAdd,
     required this.onAddMe,
+    required this.onAddPeople,
+    required this.onSaveGroup,
     required this.onRemove,
     required this.onToggleWinner,
     required this.onReorder,
@@ -64,11 +69,23 @@ class PlayEditorPlayers extends StatelessWidget {
 
   /// The user's name, or empty when they have not set one.
   final String profileName;
+
+  /// Everyone the user plays with, most plays first, offered as chips.
+  final List<String> people;
+
+  /// Groups of people, each added in one tap.
+  final List<PlayerGroup> groups;
   final int minPlayers;
   final int maxPlayers;
   final bool enabled;
   final VoidCallback onAdd;
   final VoidCallback onAddMe;
+
+  /// Adds the named people who are not in a row yet.
+  final ValueChanged<List<String>> onAddPeople;
+
+  /// Saves the named players as a group.
+  final VoidCallback onSaveGroup;
   final ValueChanged<PlayEditorParticipantDraft> onRemove;
   final ValueChanged<PlayEditorParticipantDraft> onToggleWinner;
 
@@ -200,7 +217,121 @@ class PlayEditorPlayers extends StatelessWidget {
               ),
           ],
         ),
+        _QuickAdd(
+          participants: participants,
+          people: people,
+          groups: groups,
+          enabled: enabled,
+          onAddPeople: onAddPeople,
+          onSaveGroup: onSaveGroup,
+        ),
       ],
+    );
+  }
+}
+
+/// One-tap chips for groups and people not in a row yet, and a way to save
+/// the named players as a group. Follows the names as they are typed.
+class _QuickAdd extends StatefulWidget {
+  const _QuickAdd({
+    required this.participants,
+    required this.people,
+    required this.groups,
+    required this.enabled,
+    required this.onAddPeople,
+    required this.onSaveGroup,
+  });
+
+  final List<PlayEditorParticipantDraft> participants;
+  final List<String> people;
+  final List<PlayerGroup> groups;
+  final bool enabled;
+  final ValueChanged<List<String>> onAddPeople;
+  final VoidCallback onSaveGroup;
+
+  /// People chips shown before "more".
+  static const shortList = 8;
+
+  @override
+  State<_QuickAdd> createState() => _QuickAddState();
+}
+
+class _QuickAddState extends State<_QuickAdd> {
+  bool _showAll = false;
+
+  static String _key(String name) => name.trim().toLowerCase();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        for (final participant in widget.participants) participant.name,
+      ]),
+      builder: (context, _) {
+        final listed = {
+          for (final participant in widget.participants)
+            if (participant.name.text.trim().isNotEmpty)
+              _key(participant.name.text),
+        };
+        bool missing(String name) => !listed.contains(_key(name));
+        final groups = [
+          for (final group in widget.groups)
+            if (group.members.any(missing)) group,
+        ];
+        final people = widget.people.where(missing).toList();
+        final hidden = _showAll ? 0 : people.length - _QuickAdd.shortList;
+        final shown = hidden > 0
+            ? people.take(_QuickAdd.shortList)
+            : people;
+        final onAdd = widget.enabled ? widget.onAddPeople : null;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (groups.isNotEmpty || people.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.playQuickAdd,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final group in groups)
+                    ActionChip(
+                      avatar: const Icon(Icons.groups_outlined),
+                      label: Text(group.name),
+                      onPressed: onAdd == null
+                          ? null
+                          : () => onAdd(group.members),
+                    ),
+                  for (final name in shown)
+                    ActionChip(
+                      label: Text(name),
+                      onPressed: onAdd == null ? null : () => onAdd([name]),
+                    ),
+                  if (hidden > 0)
+                    ActionChip(
+                      avatar: const Icon(Icons.expand_more),
+                      label: Text(l10n.playQuickAddMore(hidden)),
+                      onPressed: () => setState(() => _showAll = true),
+                    ),
+                ],
+              ),
+            ],
+            if (listed.length > 1) ...[
+              const SizedBox(height: 4),
+              TextButton.icon(
+                onPressed: widget.enabled ? widget.onSaveGroup : null,
+                icon: const Icon(Icons.group_add_outlined),
+                label: Text(l10n.playSaveGroup),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

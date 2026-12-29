@@ -107,6 +107,58 @@ void main() {
     expect(store.plays.first.participants.last.name, 'Bruno');
   });
 
+  testWidgets('adds people who have not played yet', (tester) async {
+    final store = await _openStore();
+    await _pump(tester, store);
+    await tester.tap(find.text('Players'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add a person'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Dario');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.contacts, ['Dario']);
+    expect(find.text('No plays yet'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete Dario'));
+    await tester.pumpAndSettle();
+    expect(store.contacts, isEmpty);
+    expect(find.text('No plays yet'), findsNothing);
+  });
+
+  testWidgets('creates, edits and deletes a group', (tester) async {
+    final store = await _storeWithPlays();
+    await _pump(tester, store);
+    await tester.tap(find.text('Players'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('New group'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give the group a name.'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Group name'),
+      'Friday crew',
+    );
+    // The user can be in a group too.
+    await tester.tap(find.widgetWithText(FilterChip, 'Ada (you)'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Bruno'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.groups.single.members, ['Ada', 'Bruno']);
+    expect(find.text('Friday crew'), findsOneWidget);
+    expect(find.text('Ada, Bruno'), findsOneWidget);
+
+    await tester.tap(find.text('Friday crew'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete group'));
+    await tester.pumpAndSettle();
+    expect(store.groups, isEmpty);
+  });
+
   testWidgets('explains the empty players list', (tester) async {
     final store = await _openStore();
     await _pump(tester, store);

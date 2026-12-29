@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/player_group.dart';
 import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
@@ -619,6 +620,62 @@ void main() {
       expect(await store.importSharedPlay(unknown), isNull);
       expect(store.plays, isEmpty);
     });
+  });
+
+  test('keeps contacts and groups, renaming them with the player', () async {
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await store.load();
+    await store.setProfileName('Ada');
+    await store.savePlay(
+      GamePlay(
+        gameId: 'azul',
+        date: DateTime(2026, 12, 20),
+        participants: const [
+          PlayParticipant(name: 'Ada'),
+          PlayParticipant(name: 'Bruno'),
+        ],
+      ),
+    );
+    expect(await store.addContact('  Dario '), isTrue);
+    // Saved already, in any case: nothing changes.
+    expect(await store.addContact('dario'), isTrue);
+    expect(await store.addContact('Zoe'), isTrue);
+    expect(store.contacts, ['Dario', 'Zoe']);
+    // Players first, most plays first; then contacts; never the user.
+    expect(store.people, ['Bruno', 'Dario', 'Zoe']);
+    expect(store.unplayedContacts, ['Dario', 'Zoe']);
+
+    final group = PlayerGroup(
+      id: newGroupId(),
+      name: 'Friday crew',
+      members: const ['Ada', 'Dario'],
+    );
+    expect(await store.saveGroup(group), isTrue);
+    expect(store.groups.single.members, ['Ada', 'Dario']);
+
+    expect(await store.renamePlayer('dario', 'Dario R.'), isTrue);
+    expect(store.contacts, ['Dario R.', 'Zoe']);
+    expect(store.groups.single.members, ['Ada', 'Dario R.']);
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.contacts, ['Dario R.', 'Zoe']);
+    expect(reopened.groups.single.name, 'Friday crew');
+    expect(await reopened.removeContact(' DARIO R. '), isTrue);
+    expect(reopened.contacts, ['Zoe']);
+    expect(await reopened.deleteGroup(group.id), isTrue);
+    expect(reopened.groups, isEmpty);
   });
 
   test('remembers the profile name and avatar photo', () async {

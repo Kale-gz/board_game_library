@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/player_group.dart';
+import 'package:my_boardgame_app/models/player_stats.dart';
 import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
@@ -85,6 +87,82 @@ class CollectionStore extends ChangeNotifier {
 
   /// The games the user added, in the order they were added.
   List<BoardGame> get customGames => List.unmodifiable(_data.customGames);
+
+  /// People the user saved, including some who have not played yet.
+  List<String> get contacts => List.unmodifiable(_data.contacts);
+
+  List<PlayerGroup> get groups => List.unmodifiable(_data.groups);
+
+  /// Everyone the user plays with, without the user: the players of their
+  /// plays (most plays first), then the saved people who have not played.
+  List<String> get people => [
+    for (final player in PlayerStats.all(_data.plays, profileName)) player.name,
+    ...unplayedContacts,
+  ];
+
+  /// Saved people who are in no play yet, A–Z, without the user.
+  List<String> get unplayedContacts {
+    final played = {
+      for (final play in _data.plays)
+        for (final player in play.participants) _nameKey(player.name),
+      _nameKey(profileName),
+    };
+    return [
+      for (final name in _data.contacts)
+        if (!played.contains(_nameKey(name))) name,
+    ]..sort((a, b) => _nameKey(a).compareTo(_nameKey(b)));
+  }
+
+  static String _nameKey(String name) => name.trim().toLowerCase();
+
+  /// Saves a person. A name already saved, in any case, stays as it is.
+  Future<bool> addContact(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return Future.value(false);
+    final key = _nameKey(trimmed);
+    if (_data.contacts.any((contact) => _nameKey(contact) == key)) {
+      return Future.value(true);
+    }
+    return _save(
+      (data) => data.copyWith(contacts: [...data.contacts, trimmed]),
+    );
+  }
+
+  /// Forgets a saved person; their plays, if any, stay as they are.
+  Future<bool> removeContact(String name) {
+    final key = _nameKey(name);
+    return _save(
+      (data) => data.copyWith(
+        contacts: [
+          for (final contact in data.contacts)
+            if (_nameKey(contact) != key) contact,
+        ],
+      ),
+    );
+  }
+
+  /// Adds [group], or replaces the group with its ID.
+  Future<bool> saveGroup(PlayerGroup group) {
+    return _save((data) {
+      final groups = [...data.groups];
+      final index = groups.indexWhere((saved) => saved.id == group.id);
+      if (index == -1) {
+        groups.add(group);
+      } else {
+        groups[index] = group;
+      }
+      return data.copyWith(groups: groups);
+    });
+  }
+
+  Future<bool> deleteGroup(String id) => _save(
+    (data) => data.copyWith(
+      groups: [
+        for (final group in data.groups)
+          if (group.id != id) group,
+      ],
+    ),
+  );
 
   /// The user's own games, then the catalogue.
   List<BoardGame> get allGames => [..._data.customGames, ...boardGameCatalogue];
@@ -514,8 +592,24 @@ class CollectionStore extends ChangeNotifier {
         plays: [
           for (final play in data.plays) play.withPlayerRenamed(key, name),
         ],
+        contacts: _renamed(data.contacts, key, name),
+        groups: [
+          for (final group in data.groups)
+            group.withMembers(_renamed(group.members, key, name)),
+        ],
       ),
     );
+  }
+
+  /// [names] with [key] named [name], keeping one of any names that now match.
+  static List<String> _renamed(List<String> names, String key, String name) {
+    final seen = <String>{};
+    final renamed = <String>[];
+    for (final original in names) {
+      final next = _nameKey(original) == key ? name : original;
+      if (seen.add(_nameKey(next))) renamed.add(next);
+    }
+    return renamed;
   }
 
   Future<bool> setProfileName(String name) =>
@@ -618,6 +712,8 @@ class _CollectionData {
     this.avatarPhotoId = '',
     this.customGames = const [],
     this.lastBackupAt,
+    this.contacts = const [],
+    this.groups = const [],
   });
 
   factory _CollectionData.fromJson(Map<String, dynamic> json) {
@@ -667,6 +763,12 @@ class _CollectionData {
         final String value => DateTime.tryParse(value),
         _ => null,
       },
+      // Optional: collections saved before contacts have none.
+      contacts: (json['contacts'] as List<dynamic>? ?? []).cast<String>(),
+      groups: [
+        for (final group in json['groups'] as List<dynamic>? ?? [])
+          PlayerGroup.fromJson(group as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -683,6 +785,8 @@ class _CollectionData {
   final String avatarPhotoId;
   final List<BoardGame> customGames;
   final DateTime? lastBackupAt;
+  final List<String> contacts;
+  final List<PlayerGroup> groups;
 
   /// Every photo the collection uses, so none of them is cleaned up.
   Set<String> get photoIds => {
@@ -703,6 +807,8 @@ class _CollectionData {
     String? avatarPhotoId,
     List<BoardGame>? customGames,
     DateTime? lastBackupAt,
+    List<String>? contacts,
+    List<PlayerGroup>? groups,
   }) => _CollectionData(
     owned: owned ?? this.owned,
     plays: plays ?? this.plays,
@@ -715,6 +821,8 @@ class _CollectionData {
     avatarPhotoId: avatarPhotoId ?? this.avatarPhotoId,
     customGames: customGames ?? this.customGames,
     lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+    contacts: contacts ?? this.contacts,
+    groups: groups ?? this.groups,
   );
 
   Map<String, Object> toJson() => {
@@ -730,5 +838,7 @@ class _CollectionData {
     'avatarPhotoId': avatarPhotoId,
     'customGames': [for (final game in customGames) game.toJson()],
     if (lastBackupAt case final at?) 'lastBackupAt': at.toIso8601String(),
+    'contacts': contacts,
+    'groups': [for (final group in groups) group.toJson()],
   };
 }

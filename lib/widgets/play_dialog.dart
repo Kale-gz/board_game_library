@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/player_group.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/services/play_photo_picker.dart';
 import 'package:my_boardgame_app/widgets/play_editor_players.dart';
 import 'package:my_boardgame_app/widgets/play_photo_gallery.dart';
+import 'package:my_boardgame_app/widgets/player_group_dialog.dart';
 import 'package:my_boardgame_app/widgets/storage_error_text.dart';
 
 /// The single result saved before winners could be marked, if any.
@@ -93,7 +95,8 @@ class _PlayDialogState extends State<PlayDialog> {
     ];
   }
 
-  /// Names from earlier plays, most recent first, without case duplicates.
+  /// Names from earlier plays, most recent first, then saved people, without
+  /// case duplicates.
   List<String> _namesFromEarlierPlays() {
     final names = <String, String>{};
     for (final play in widget.store.plays) {
@@ -101,6 +104,9 @@ class _PlayDialogState extends State<PlayDialog> {
         final name = participant.name.trim();
         if (name.isNotEmpty) names.putIfAbsent(name.toLowerCase(), () => name);
       }
+    }
+    for (final name in widget.store.contacts) {
+      names.putIfAbsent(name.toLowerCase(), () => name);
     }
     return names.values.toList();
   }
@@ -153,22 +159,51 @@ class _PlayDialogState extends State<PlayDialog> {
     setState(() => _participants.add(PlayEditorParticipantDraft()));
   }
 
-  /// Puts the user's name in the first empty row, or in a new row. A row
-  /// with a score or a trophy belongs to someone else.
-  void _addMe() {
-    final name = widget.store.profileName;
+  /// Puts each of [names] not in a row yet in the first empty row, or in a
+  /// new row. A row with a score or a trophy belongs to someone else.
+  void _addPeople(List<String> names) {
+    String key(String name) => name.trim().toLowerCase();
     setState(() {
-      final row = _participants
-          .where((participant) => participant.isBlank)
-          .firstOrNull;
-      if (row == null) {
-        _participants.add(
-          PlayEditorParticipantDraft(PlayParticipant(name: name)),
+      for (final name in names) {
+        final listed = _participants.any(
+          (participant) => key(participant.name.text) == key(name),
         );
-      } else {
-        row.name.text = name;
+        if (key(name).isEmpty || listed) continue;
+        final row = _participants
+            .where((participant) => participant.isBlank)
+            .firstOrNull;
+        if (row == null) {
+          _participants.add(
+            PlayEditorParticipantDraft(PlayParticipant(name: name.trim())),
+          );
+        } else {
+          row.name.text = name.trim();
+        }
       }
     });
+  }
+
+  void _addMe() => _addPeople([widget.store.profileName]);
+
+  /// Saves the named players, in their order, as a group for next time.
+  Future<void> _saveGroup() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final members = [
+      for (final participant in _participants)
+        if (participant.name.text.trim() case final name when name.isNotEmpty)
+          name,
+    ];
+    final group = await showDialog<PlayerGroup>(
+      context: context,
+      builder: (context) =>
+          PlayerGroupDialog(store: widget.store, initialMembers: members),
+    );
+    if (group != null && messenger.mounted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.playGroupSaved(group.name))),
+      );
+    }
   }
 
   void _selectPlayerCount(int count) {
@@ -396,11 +431,15 @@ class _PlayDialogState extends State<PlayDialog> {
         participants: _participants,
         suggestions: _knownNames,
         profileName: widget.store.profileName,
+        people: widget.store.people,
+        groups: widget.store.groups,
         minPlayers: widget.game.minPlayers,
         maxPlayers: widget.game.maxPlayers,
         enabled: !_saving,
         onAdd: _addParticipant,
         onAddMe: _addMe,
+        onAddPeople: _addPeople,
+        onSaveGroup: _saveGroup,
         onRemove: _removeParticipant,
         onToggleWinner: _toggleWinner,
         onReorder: _reorderParticipant,
