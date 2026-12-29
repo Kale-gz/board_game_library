@@ -489,7 +489,9 @@
   "playerRenamed": "Name updated in all plays",
   "playerNoPlays": "No plays with this player any more.",
   "playShareLink": "Share link",
-  "playLinkInvite": "To add it to Meeple Shelf, tap the link, or copy this message and choose + → Import a play.",
+  "playShareImage": "Share image",
+  "playShareLinkError": "This play can't be shared as a link: a name or title is too long.",
+  "playLinkInvite": "To add it to Meeple Shelf, copy this message, then choose + → Import a play.",
   "playImportTitle": "Import a play",
   "playImportHint": "Paste the link a friend shared, or their whole message.",
   "playImportLink": "Link or message",
@@ -498,7 +500,7 @@
   "playImportInvalid": "No play link found, or the link is damaged or from a newer version of the app.",
   "playImportUnknownGame": "This play is of a game this version of the app doesn't know. Update the app and try again.",
   "playImportNewGame": "New game: it will be added to your games.",
-  "playImportYourGame": "Added to your game with the same title.",
+  "playImportYourGame": "It will be added to your game with the same title.",
   "playImportAgain": "You imported this play before. Importing it again updates it and keeps your notes and photos.",
   "playImportWhoAreYou": "Which one is you?",
   "playImportWhoHint": "That player is saved under your profile name, so the play counts as yours.",
@@ -506,6 +508,40 @@
   "playImportNoProfile": "Add your name in your profile to count shared plays as yours.",
   "playImportAdd": "Add to my plays",
   "playImported": "Play imported",
+  "catalogueFilter": "Players & time",
+  "catalogueFilterTitle": "Which games fit?",
+  "catalogueNotOwned": "Not on my shelf",
+  "catalogueSortShortest": "Shortest first",
+  "catalogueSortNewest": "Newest first",
+  "catalogueClearFilters": "Clear filters",
+  "catalogueAddToShelf": "Add {title} to my shelf",
+  "@catalogueAddToShelf": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "catalogueRemoveFromShelf": "Remove {title} from my shelf",
+  "@catalogueRemoveFromShelf": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "playLogSearch": "Search by game or player",
+  "playLogNoMatches": "No plays match your search.",
+  "playLogThisMonth": "This month",
+  "playLogNoneThisMonth": "No plays yet this month.",
+  "playLogTopGame": "Most played: {title}",
+  "@playLogTopGame": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "playWonBy": "Won by {names}",
+  "@playWonBy": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
   "playNobodyWon": "Nobody won",
   "playWinner": "Winner",
   "playWinnerToggle": "Player {index} won",

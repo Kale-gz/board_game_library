@@ -42,6 +42,7 @@ class GamePlay {
     this.nobodyWon = false,
     this.legacyOutcome = PlayOutcome.unrecorded,
     this.notes = '',
+    this.sharedId,
   }) : id = id ?? newLocalId(),
        participants = List.unmodifiable(participants),
        photoIds = List.unmodifiable(photoIds);
@@ -63,6 +64,7 @@ class GamePlay {
       nobodyWon: json['nobodyWon'] == true,
       legacyOutcome: PlayOutcome.values.byName(json['outcome'] as String),
       notes: json['notes'] as String,
+      sharedId: json['sharedId'] as String?,
     );
   }
 
@@ -83,6 +85,11 @@ class GamePlay {
   /// unrecorded.
   final PlayOutcome legacyOutcome;
   final String notes;
+
+  /// For a play imported from a friend's link: the ID it has on their phone.
+  /// Importing the same link again updates this play. Plays the user logged
+  /// have none, so an import never replaces them.
+  final String? sharedId;
 
   bool get hasWinners => participants.any((player) => player.won);
 
@@ -112,6 +119,7 @@ class GamePlay {
       nobodyWon: nobodyWon,
       legacyOutcome: legacyOutcome,
       notes: notes,
+      sharedId: sharedId,
     );
   }
 
@@ -162,5 +170,6 @@ class GamePlay {
     // Always written, because older versions of the app require it.
     'outcome': legacyOutcome.name,
     'notes': notes,
+    if (sharedId != null) 'sharedId': sharedId,
   };
 }

@@ -27,7 +27,9 @@ void main() {
 
     final shared = SharedPlay.parse('Look at this!\n$link\nSee you soon');
     final read = shared.play;
-    expect(read.id, 'abc-123');
+    // Imports find the play again by the sender's ID, but never take it on.
+    expect(shared.sourceId, 'abc-123');
+    expect(read.id, isNot('abc-123'));
     expect(read.gameId, 'azul');
     expect(read.date, DateTime(2026, 12, 20));
     expect(read.durationMinutes, 45);
@@ -48,6 +50,29 @@ void main() {
     expect(read.notes, isEmpty);
     expect(read.photoIds, isEmpty);
     expect(shared.customGame, isNull);
+  });
+
+  test('leaves out IDs that other phones use too', () {
+    // Plays saved before IDs existed got the same IDs on every phone.
+    final link = SharedPlay.link(
+      GamePlay(id: 'legacy-3', gameId: 'azul', date: DateTime(2025, 1, 5)),
+      catalogueGameById('azul')!,
+    );
+
+    expect(SharedPlay.parse(link.toString()).sourceId, isNull);
+  });
+
+  test('will not share a play it could not read back', () {
+    final play = GamePlay(
+      gameId: 'azul',
+      date: DateTime(2026, 12, 20),
+      participants: [PlayParticipant(name: 'A' * 201)],
+    );
+
+    expect(
+      () => SharedPlay.link(play, catalogueGameById('azul')!),
+      throwsFormatException,
+    );
   });
 
   test("carries the sender's own game", () {
@@ -89,6 +114,8 @@ void main() {
     final valid = {'v': 1, 'i': 'abc-1', 'g': 'azul', 'd': '2026-12-20'};
 
     expect(SharedPlay.parse(link(valid)).play.gameId, 'azul');
+    // The sender's ID is optional.
+    expect(SharedPlay.parse(link({...valid}..remove('i'))).sourceId, isNull);
     expect(() => SharedPlay.parse('no link here'), throwsFormatException);
     expect(
       () => SharedPlay.parse('meepleshelf://play?d=bm90IGpzb24'),
@@ -99,6 +126,8 @@ void main() {
       {...valid, 'i': '../photos'},
       {...valid, 'g': 'custom-brass'},
       {...valid, 'd': 'yesterday'},
+      {...valid, 'd': '2026-02-31'},
+      {...valid, 'd': '1850-06-01'},
       {...valid, 'm': -5},
       {
         ...valid,
@@ -109,7 +138,13 @@ void main() {
       {
         ...valid,
         'p': [
-          ['A' * 61, 3],
+          ['A' * 201, 3],
+        ],
+      },
+      {
+        ...valid,
+        'p': [
+          ['Ada\u202e', 3],
         ],
       },
     ]) {

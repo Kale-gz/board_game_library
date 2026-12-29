@@ -37,5 +37,8 @@ void main() {
     expect(top('Carla'), lessThan(top('Bruno')));
     expect(find.byIcon(Icons.emoji_events), findsNWidgets(2));
     expect(find.bySemanticsLabel('Winner'), findsNWidgets(2));
+    // Scores line up without repeating a label on every row.
+    expect(find.text('87'), findsOneWidget);
+    expect(find.textContaining('Score'), findsNothing);
   });
 }

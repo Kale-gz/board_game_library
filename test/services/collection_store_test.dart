@@ -531,7 +531,7 @@ void main() {
     test('as the chosen player, adding the game once', () async {
       final store = await open();
       expect(store.sharedGame(shared), isNull);
-      expect(await store.importSharedPlay(shared, you: 1), isTrue);
+      expect(await store.importSharedPlay(shared, you: 1), isNotNull);
 
       expect(store.customGames.single.title, 'Brass');
       expect(store.owns(brass.id), isFalse);
@@ -551,11 +551,33 @@ void main() {
           date: play.date,
           participants: play.participants,
           notes: 'Rematch on Friday',
+          sharedId: play.sharedId,
         ),
       );
-      expect(await store.importSharedPlay(shared), isTrue);
+      expect(store.importedPlay(shared)?.id, play.id);
+      expect((await store.importSharedPlay(shared))?.id, play.id);
       expect(store.plays.single.notes, 'Rematch on Friday');
       expect(store.customGames, hasLength(1));
+    });
+
+    test("never over one of the user's own plays", () async {
+      final store = await open();
+      // A play of the user's that happens to have the sender's play ID.
+      await store.savePlay(
+        GamePlay(
+          id: 'ada-play-1',
+          gameId: 'catan',
+          date: DateTime(2026, 11, 1),
+          notes: 'Mine',
+        ),
+      );
+
+      expect(store.importedPlay(shared), isNull);
+      expect(await store.importSharedPlay(shared), isNotNull);
+      expect(store.plays, hasLength(2));
+      final mine = store.plays.singleWhere((play) => play.id == 'ada-play-1');
+      expect(mine.gameId, 'catan');
+      expect(mine.notes, 'Mine');
     });
 
     test('into a game of your own with the same title', () async {
@@ -572,7 +594,7 @@ void main() {
       final yours = store.customGames.single;
       expect(store.sharedGame(shared)?.id, yours.id);
 
-      expect(await store.importSharedPlay(shared), isTrue);
+      expect(await store.importSharedPlay(shared), isNotNull);
       expect(store.plays.single.gameId, yours.id);
       expect(store.customGames, hasLength(1));
     });
@@ -594,7 +616,7 @@ void main() {
       );
 
       expect(store.sharedGame(unknown), isNull);
-      expect(await store.importSharedPlay(unknown), isFalse);
+      expect(await store.importSharedPlay(unknown), isNull);
       expect(store.plays, isEmpty);
     });
   });

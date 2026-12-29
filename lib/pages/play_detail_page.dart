@@ -88,30 +88,35 @@ class _PlayDetailPageState extends State<PlayDetailPage> {
         actions: [
           if (!showDeleted) ...[
             if (game != null) ...[
-              IconButton(
-                tooltip: l10n.playShare,
-                onPressed: _deleting
-                    ? null
-                    : () => sharePlay(
-                        context,
-                        game: game,
-                        play: play,
-                        store: store,
-                      ),
-                icon: const Icon(Icons.share_outlined),
-              ),
+              // The image or a link a friend can import.
               Builder(
-                builder: (context) => IconButton(
-                  tooltip: l10n.playShareLink,
-                  onPressed: _deleting
-                      ? null
-                      : () => sharePlayLink(
+                builder: (button) => PopupMenuButton<bool>(
+                  tooltip: l10n.playShare,
+                  enabled: !_deleting,
+                  icon: const Icon(Icons.share_outlined),
+                  onSelected: (asLink) => asLink
+                      ? sharePlayLink(
                           context,
                           game: game,
                           play: play,
-                          origin: shareOriginOf(context),
+                          origin: shareOriginOf(button),
+                        )
+                      : sharePlay(
+                          context,
+                          game: game,
+                          play: play,
+                          store: store,
                         ),
-                  icon: const Icon(Icons.link),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: false,
+                      child: Text(l10n.playShareImage),
+                    ),
+                    PopupMenuItem(
+                      value: true,
+                      child: Text(l10n.playShareLink),
+                    ),
+                  ],
                 ),
               ),
               IconButton(

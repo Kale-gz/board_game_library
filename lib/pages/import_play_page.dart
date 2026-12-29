@@ -28,26 +28,30 @@ class _ImportPlayPageState extends State<ImportPlayPage> {
   int? _findYou() {
     final you = widget.store.profileName.trim().toLowerCase();
     if (you.isEmpty) return null;
-    final index = widget.shared.play.participants.indexWhere(
-      (player) => player.name.trim().toLowerCase() == you,
-    );
-    return index == -1 ? null : index;
+    final participants = widget.shared.play.participants;
+    // Whoever the user was in an earlier import of this play comes first.
+    final earlier = widget.store.importedPlay(widget.shared)?.participants;
+    for (final players in [?earlier, participants]) {
+      final index = players.indexWhere(
+        (player) => player.name.trim().toLowerCase() == you,
+      );
+      if (index != -1 && index < participants.length) return index;
+    }
+    return null;
   }
 
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
-    final store = widget.store;
-    final saved = await store.importSharedPlay(widget.shared, you: _you);
+    final play = await widget.store.importSharedPlay(widget.shared, you: _you);
     if (!mounted) return;
-    if (!saved) {
+    if (play == null) {
       setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.storageError)));
       return;
     }
-    final id = widget.shared.play.id;
-    Navigator.of(context).pop(store.plays.firstWhere((play) => play.id == id));
+    Navigator.of(context).pop(play);
     messenger.showSnackBar(SnackBar(content: Text(l10n.playImported)));
   }
 
@@ -60,7 +64,7 @@ class _ImportPlayPageState extends State<ImportPlayPage> {
     final play = shared.play;
     final here = store.sharedGame(shared);
     final game = here ?? shared.customGame;
-    final again = store.plays.any((saved) => saved.id == play.id);
+    final again = store.importedPlay(shared) != null;
     final named = [
       for (final (index, player) in play.participants.indexed)
         if (player.name.isNotEmpty) (index: index, name: player.name),

@@ -61,10 +61,16 @@ class PlayRecordedDetails extends StatelessWidget {
                     ),
                     if (player.score case final score?) ...[
                       const SizedBox(width: 12),
+                      // Just the number, like a scoreboard; screen readers
+                      // still hear "Score".
                       Flexible(
                         child: Text(
-                          l10n.playRecordedScore(numbers.format(score)),
+                          numbers.format(score),
+                          semanticsLabel: l10n.playRecordedScore(
+                            numbers.format(score),
+                          ),
                           textAlign: TextAlign.end,
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
                     ],

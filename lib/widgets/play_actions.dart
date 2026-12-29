@@ -51,12 +51,19 @@ Future<void> sharePlayLink(
   Rect? origin,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final message = sharedPlayMessage(
-    l10n,
-    Localizations.localeOf(context).toString(),
-    game,
-    play,
-  );
+  final messenger = ScaffoldMessenger.of(context);
+  final String message;
+  try {
+    message = sharedPlayMessage(
+      l10n,
+      Localizations.localeOf(context).toString(),
+      game,
+      play,
+    );
+  } on FormatException {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.playShareLinkError)));
+    return;
+  }
   try {
     await shareText(message, origin);
   } catch (_) {

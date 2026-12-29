@@ -273,6 +273,8 @@ class _PlayDialogState extends State<PlayDialog> {
               ? PlayOutcome.unrecorded
               : _legacyOutcome,
           notes: _notes.text.trim(),
+          // An imported play stays linked to the friend's play.
+          sharedId: widget.play?.sharedId,
         ),
         newPhotos: Map<String, Uint8List>.of(_newPhotos),
       );

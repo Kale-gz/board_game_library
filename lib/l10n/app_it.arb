@@ -437,7 +437,9 @@
   "playerRenamed": "Nome aggiornato in tutte le partite",
   "playerNoPlays": "Non ci sono più partite con questo giocatore.",
   "playShareLink": "Condividi link",
-  "playLinkInvite": "Per aggiungerla a Meeple Shelf, tocca il link oppure copia questo messaggio e scegli + → Importa una partita.",
+  "playShareImage": "Condividi immagine",
+  "playShareLinkError": "Questa partita non si può condividere come link: un nome o un titolo è troppo lungo.",
+  "playLinkInvite": "Per aggiungerla a Meeple Shelf, copia questo messaggio e scegli + → Importa una partita.",
   "playImportTitle": "Importa una partita",
   "playImportHint": "Incolla il link condiviso da un amico, o tutto il suo messaggio.",
   "playImportLink": "Link o messaggio",
@@ -446,7 +448,7 @@
   "playImportInvalid": "Nessun link di partita trovato, oppure il link è danneggiato o di una versione più recente dell’app.",
   "playImportUnknownGame": "Questa partita è di un gioco che questa versione dell’app non conosce. Aggiorna l’app e riprova.",
   "playImportNewGame": "Nuovo gioco: verrà aggiunto ai tuoi giochi.",
-  "playImportYourGame": "Aggiunta al tuo gioco con lo stesso titolo.",
+  "playImportYourGame": "Verrà aggiunta al tuo gioco con lo stesso titolo.",
   "playImportAgain": "Hai già importato questa partita. Importarla di nuovo la aggiorna e conserva le tue note e foto.",
   "playImportWhoAreYou": "Quale sei tu?",
   "playImportWhoHint": "Quel giocatore viene salvato con il nome del tuo profilo, così la partita conta come tua.",
@@ -454,6 +456,40 @@
   "playImportNoProfile": "Aggiungi il tuo nome nel profilo per contare come tue le partite condivise.",
   "playImportAdd": "Aggiungi alle mie partite",
   "playImported": "Partita importata",
+  "catalogueFilter": "Giocatori e durata",
+  "catalogueFilterTitle": "Quali giochi vanno bene?",
+  "catalogueNotOwned": "Non in libreria",
+  "catalogueSortShortest": "Prima i più brevi",
+  "catalogueSortNewest": "Prima i più recenti",
+  "catalogueClearFilters": "Rimuovi i filtri",
+  "catalogueAddToShelf": "Aggiungi {title} alla libreria",
+  "@catalogueAddToShelf": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "catalogueRemoveFromShelf": "Rimuovi {title} dalla libreria",
+  "@catalogueRemoveFromShelf": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "playLogSearch": "Cerca per gioco o giocatore",
+  "playLogNoMatches": "Nessuna partita corrisponde alla ricerca.",
+  "playLogThisMonth": "Questo mese",
+  "playLogNoneThisMonth": "Ancora nessuna partita questo mese.",
+  "playLogTopGame": "Il più giocato: {title}",
+  "@playLogTopGame": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "playWonBy": "Vinta da {names}",
+  "@playWonBy": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
   "playNobodyWon": "Nessuno ha vinto",
   "playWinner": "Vincitore",
   "playWinnerToggle": "Il giocatore {index} ha vinto",

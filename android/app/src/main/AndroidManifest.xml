@@ -13,7 +13,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -33,7 +33,9 @@
             </intent-filter>
             <!-- Plays shared as meepleshelf://play links open the import
                  preview. Derived apps should use a scheme of their own, here,
-                 in ios/Runner/Info.plist and in SharedPlay.scheme. -->
+                 in ios/Runner/Info.plist and in SharedPlay.scheme. The single
+                 task launch mode keeps one app instance (and one copy of the
+                 collection) even when another app opens such a link. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

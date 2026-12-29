@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/app.dart';
 import 'package:my_boardgame_app/data/board_game_catalogue.dart';
@@ -8,6 +9,7 @@ import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/models/shared_play.dart';
+import 'package:my_boardgame_app/pages/import_play_page.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/play_actions.dart';
 
@@ -25,6 +27,8 @@ final _adasPlay = GamePlay(
 
 void main() {
   test('writes a message that people without the app can read', () async {
+    // Outside a widget test, date formats are not loaded yet.
+    await initializeDateFormatting('en');
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     final message = sharedPlayMessage(
       l10n,
@@ -34,7 +38,7 @@ void main() {
     );
 
     expect(message, startsWith('🎲 Azul · Dec 20, 2026\n🏆 Ada 87 · Bru 74\n'));
-    expect(SharedPlay.parse(message).play.id, 'ada-play-1');
+    expect(SharedPlay.parse(message).sourceId, 'ada-play-1');
   });
 
   testWidgets('opens a shared link and imports it as the user', (tester) async {
@@ -53,7 +57,7 @@ void main() {
     // The imported play opens, and Bru is saved under the profile name.
     expect(find.text('Play details'), findsOneWidget);
     final play = store.plays.single;
-    expect(play.id, 'ada-play-1');
+    expect(play.sharedId, 'ada-play-1');
     expect(play.participants.map((player) => player.name), ['Ada', 'Bruno']);
     expect(store.owns('azul'), isFalse);
   });
@@ -92,6 +96,41 @@ void main() {
     expect(store.customGames.single.title, 'Brass');
     expect(store.plays.single.gameId, 'custom-brass');
     expect(store.plays.single.participants.last.name, 'Bruno');
+  });
+
+  testWidgets('remembers who the user was when importing again', (
+    tester,
+  ) async {
+    final store = CollectionStore(
+      read: () async => null,
+      write: (_) async {},
+      backup: (_) async {},
+    );
+    addTearDown(store.dispose);
+    await store.load();
+    await store.setProfileName('Bruno');
+    final shared = SharedPlay.parse(
+      SharedPlay.link(_adasPlay, catalogueGameById('azul')!).toString(),
+    );
+    await store.importSharedPlay(shared, you: 1);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ImportPlayPage(store: store, shared: shared),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('You imported this play before.'),
+      findsOneWidget,
+    );
+    final bru = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Bru'),
+    );
+    expect(bru.selected, isTrue);
   });
 
   testWidgets('explains a message without a play link', (tester) async {

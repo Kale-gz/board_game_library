@@ -425,26 +425,41 @@ class CollectionStore extends ChangeNotifier {
   /// The game [shared] is of, on this device: the same game when it is here,
   /// else one of the user's own games with the same title. Null when it
   /// would be added as a new game, or is a game this version does not know.
-  BoardGame? sharedGame(SharedPlay shared) {
-    final same = gameById(shared.play.gameId);
-    if (same != null) return same;
+  BoardGame? sharedGame(SharedPlay shared) => _sharedGameIn(_data, shared);
+
+  static BoardGame? _sharedGameIn(_CollectionData data, SharedPlay shared) {
+    final id = shared.play.gameId;
+    for (final game in data.customGames) {
+      if (game.id == id) return game;
+    }
+    final catalogue = catalogueGameById(id);
+    if (catalogue != null) return catalogue;
     final title = shared.customGame?.title.toLowerCase();
     if (title == null) return null;
-    for (final game in _data.customGames) {
+    for (final game in data.customGames) {
       if (game.title.trim().toLowerCase() == title) return game;
     }
     return null;
   }
 
-  /// Adds [shared] to the plays, or updates the play imported before while
-  /// keeping its notes and photos. The player at index [you] gets the user's
-  /// profile name, so the play counts as theirs. The sender's own game is
-  /// added when it is not here yet, though not to the shelf.
-  Future<bool> importSharedPlay(SharedPlay shared, {int? you}) {
-    final here = sharedGame(shared);
-    final added = here == null ? shared.customGame : null;
-    final game = here ?? added;
-    if (game == null) return Future.value(false);
+  /// The play an earlier import of [shared] saved, if there is one.
+  GamePlay? importedPlay(SharedPlay shared) =>
+      _importedPlayIn(_data, shared.sourceId);
+
+  static GamePlay? _importedPlayIn(_CollectionData data, String? sourceId) {
+    if (sourceId == null) return null;
+    for (final play in data.plays) {
+      if (play.sharedId == sourceId) return play;
+    }
+    return null;
+  }
+
+  /// Adds [shared] to the plays, or updates the play an earlier import of it
+  /// saved, keeping that play's notes and photos; plays the user logged are
+  /// never replaced. The player at index [you] gets the user's profile name,
+  /// so the play counts as theirs. The sender's own game is added when it is
+  /// not here yet, though not to the shelf. Returns the saved play, or null.
+  Future<GamePlay?> importSharedPlay(SharedPlay shared, {int? you}) async {
     final name = profileName;
     final play = shared.play;
     final participants = [
@@ -453,29 +468,38 @@ class CollectionStore extends ChangeNotifier {
             ? PlayParticipant(name: name, score: player.score, won: player.won)
             : player,
     ];
-    return _save((data) {
-      final earlier = data.plays.where((saved) => saved.id == play.id);
-      final imported = GamePlay(
-        id: play.id,
+    GamePlay? imported;
+    final saved = await _save((data) {
+      // Decided from the latest data, so two imports never add a game twice.
+      final here = _sharedGameIn(data, shared);
+      final added = here == null ? shared.customGame : null;
+      final game = here ?? added;
+      if (game == null) throw StateError('A game this version does not know');
+      final earlier = _importedPlayIn(data, shared.sourceId);
+      final result = GamePlay(
+        id: earlier?.id,
         gameId: game.id,
         date: play.date,
         playerCount: play.playerCount,
         participants: participants,
-        photoIds: earlier.firstOrNull?.photoIds ?? const [],
+        photoIds: earlier?.photoIds ?? const [],
         durationMinutes: play.durationMinutes,
         nobodyWon: play.nobodyWon,
-        notes: earlier.firstOrNull?.notes ?? '',
+        notes: earlier?.notes ?? '',
+        sharedId: shared.sourceId,
       );
+      imported = result;
       final plays = [
-        for (final saved in data.plays)
-          if (saved.id != play.id) saved,
+        for (final other in data.plays)
+          if (other.id != earlier?.id) other,
       ];
-      _insertByDate(plays, imported);
+      _insertByDate(plays, result);
       return data.copyWith(
         plays: plays,
         customGames: added == null ? null : [...data.customGames, added],
       );
     });
+    return saved ? imported : null;
   }
 
   /// Gives the player called [from] (ignoring case and surrounding spaces)

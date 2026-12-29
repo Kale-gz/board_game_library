@@ -5,9 +5,12 @@ import 'package:my_boardgame_app/models/shelf_arrangement.dart';
 /// Picks the player count and the time available for "What can we play
 /// tonight?". Closes with the chosen filter; an empty filter clears it.
 class ShelfTonightSheet extends StatefulWidget {
-  const ShelfTonightSheet({super.key, required this.initial});
+  const ShelfTonightSheet({super.key, required this.initial, this.title});
 
   final ShelfFilter initial;
+
+  /// Replaces "What can we play tonight?", as in the catalogue.
+  final String? title;
 
   /// The catalogue's games are for one to eight players.
   static const playerCounts = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -32,7 +35,10 @@ class _ShelfTonightSheetState extends State<ShelfTonightSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.shelfTonightTitle, style: theme.textTheme.titleLarge),
+            Text(
+              widget.title ?? l10n.shelfTonightTitle,
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 20),
             Text(l10n.shelfTonightPlayers, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),

@@ -55,7 +55,10 @@ class PlayMenuButton extends StatelessWidget {
       itemBuilder: (context) => [
         if (game != null) ...[
           PopupMenuItem(value: _PlayAction.edit, child: Text(l10n.playEdit)),
-          PopupMenuItem(value: _PlayAction.share, child: Text(l10n.playShare)),
+          PopupMenuItem(
+            value: _PlayAction.share,
+            child: Text(l10n.playShareImage),
+          ),
           PopupMenuItem(
             value: _PlayAction.shareLink,
             child: Text(l10n.playShareLink),
