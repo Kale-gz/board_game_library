@@ -36,9 +36,7 @@ void main() {
     expect(top('October 2025'), lessThan(top('Catan')));
   });
 
-  testWidgets('shows the winners and a photo on compact cards', (
-    tester,
-  ) async {
+  testWidgets('shows the winners and a photo on compact cards', (tester) async {
     final store = await _openStore();
     final photo = newPlayPhotoId();
     await store.savePlay(
@@ -121,11 +119,8 @@ Future<void> _pump(WidgetTester tester, CollectionStore store) async {
       home: Scaffold(
         body: ListenableBuilder(
           listenable: store,
-          builder: (context, _) => PlayLogPage(
-            store: store,
-            onBrowse: () {},
-            onPlay: (_) {},
-          ),
+          builder: (context, _) =>
+              PlayLogPage(store: store, onBrowse: () {}, onPlay: (_) {}),
         ),
       ),
     ),

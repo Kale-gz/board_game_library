@@ -112,10 +112,7 @@ class _PlayDetailPageState extends State<PlayDetailPage> {
                       value: false,
                       child: Text(l10n.playShareImage),
                     ),
-                    PopupMenuItem(
-                      value: true,
-                      child: Text(l10n.playShareLink),
-                    ),
+                    PopupMenuItem(value: true, child: Text(l10n.playShareLink)),
                   ],
                 ),
               ),

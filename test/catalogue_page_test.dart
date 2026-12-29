@@ -133,8 +133,7 @@ Future<void> _pump(
       home: Scaffold(
         body: ListenableBuilder(
           listenable: store,
-          builder: (context, _) =>
-              CataloguePage(store: store, onGame: (_) {}),
+          builder: (context, _) => CataloguePage(store: store, onGame: (_) {}),
         ),
       ),
     ),
