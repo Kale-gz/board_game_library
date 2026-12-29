@@ -1,16 +1,9 @@
-import 'dart:math' as math;
+import 'package:my_boardgame_app/models/local_id.dart';
 
 /// A result from the user's point of view.
 enum PlayOutcome { unrecorded, win, loss, draw }
 
-final _random = math.Random();
-
-/// Unique on one device: a microsecond timestamp plus a random suffix.
-String _newLocalId() =>
-    '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-'
-    '${_random.nextInt(0x7fffffff).toRadixString(36)}';
-
-String newPlayPhotoId() => 'photo-${_newLocalId()}';
+String newPlayPhotoId() => 'photo-${newLocalId()}';
 
 class PlayParticipant {
   const PlayParticipant({this.name = '', this.score, this.won = false});
@@ -49,7 +42,7 @@ class GamePlay {
     this.nobodyWon = false,
     this.legacyOutcome = PlayOutcome.unrecorded,
     this.notes = '',
-  }) : id = id ?? _newLocalId(),
+  }) : id = id ?? newLocalId(),
        participants = List.unmodifiable(participants),
        photoIds = List.unmodifiable(photoIds);
 
@@ -92,6 +85,35 @@ class GamePlay {
   final String notes;
 
   bool get hasWinners => participants.any((player) => player.won);
+
+  /// This play with the player called [key] (lowercase, without surrounding
+  /// spaces) named [name] instead; the same play when nobody matches.
+  GamePlay withPlayerRenamed(String key, String name) {
+    bool matches(PlayParticipant player) =>
+        player.name.trim().toLowerCase() == key;
+    if (!participants.any(matches)) return this;
+    return GamePlay(
+      id: id,
+      gameId: gameId,
+      date: date,
+      playerCount: playerCount,
+      participants: [
+        for (final player in participants)
+          matches(player)
+              ? PlayParticipant(
+                  name: name,
+                  score: player.score,
+                  won: player.won,
+                )
+              : player,
+      ],
+      photoIds: photoIds,
+      durationMinutes: durationMinutes,
+      nobodyWon: nobodyWon,
+      legacyOutcome: legacyOutcome,
+      notes: notes,
+    );
+  }
 
   /// The players worth listing (named, scored or winners): the winners first,
   /// then the others in the order they were entered. The highest score is

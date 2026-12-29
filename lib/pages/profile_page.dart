@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/profile_stats.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
@@ -195,7 +194,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   List<StatValue> _statValues(AppLocalizations l10n, ProfileStats stats) {
     final topGame = switch (stats.topGameId) {
-      final id? => catalogueGameById(id),
+      final id? => widget.store.gameById(id),
       null => null,
     };
     final topOpponent = stats.topOpponent;

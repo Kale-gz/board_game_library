@@ -536,7 +536,7 @@ void main() {
     await store.toggleOwned('codenames');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Log a play or add a game'));
+    await tester.tap(find.byTooltip('Log, add or import a play'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add a game'));
     await tester.pumpAndSettle();
@@ -575,7 +575,7 @@ void main() {
   testWidgets('logs a play from the + menu', (tester) async {
     final store = await startApp(tester, const Locale('en'));
 
-    await tester.tap(find.byTooltip('Log a play or add a game'));
+    await tester.tap(find.byTooltip('Log, add or import a play'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log a play'));
     await tester.pumpAndSettle();

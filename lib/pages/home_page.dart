@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/pages/catalogue_page.dart';
 import 'package:my_boardgame_app/pages/game_detail_page.dart';
+import 'package:my_boardgame_app/pages/import_play_page.dart';
 import 'package:my_boardgame_app/pages/play_detail_page.dart';
 import 'package:my_boardgame_app/pages/play_log_page.dart';
 import 'package:my_boardgame_app/pages/profile_page.dart';
@@ -14,13 +18,17 @@ import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/create_menu_button.dart';
 import 'package:my_boardgame_app/widgets/floating_navigation.dart';
 import 'package:my_boardgame_app/widgets/game_picker_sheet.dart';
+import 'package:my_boardgame_app/widgets/import_play_dialog.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
 import 'package:my_boardgame_app/widgets/profile_avatar.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.store});
+  const HomePage({super.key, required this.store, this.playLinks});
 
   final CollectionStore store;
+
+  /// Links to shared plays that open the app; each opens the import preview.
+  final Stream<Uri>? playLinks;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -28,6 +36,61 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _destination = 0;
+  StreamSubscription<Uri>? _links;
+  String? _lastLink;
+  DateTime? _lastLinkAt;
+
+  @override
+  void initState() {
+    super.initState();
+    _links = widget.playLinks?.listen(_openLink);
+  }
+
+  @override
+  void dispose() {
+    _links?.cancel();
+    super.dispose();
+  }
+
+  void _openLink(Uri uri) {
+    final link = uri.toString();
+    final now = DateTime.now();
+    final last = _lastLinkAt;
+    // The link that started the app can arrive twice.
+    if (link == _lastLink &&
+        last != null &&
+        now.difference(last) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastLink = link;
+    _lastLinkAt = now;
+    try {
+      _showImport(SharedPlay.parse(link));
+    } on FormatException {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).playImportInvalid)),
+      );
+    }
+  }
+
+  Future<void> _importPlay() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final shared = await showDialog<SharedPlay>(
+      context: context,
+      builder: (context) => const ImportPlayDialog(),
+    );
+    if (shared != null && mounted) await _showImport(shared);
+  }
+
+  /// Shows the import preview, then the play once it is saved.
+  Future<void> _showImport(SharedPlay shared) async {
+    final play = await showImportPlay(
+      context,
+      store: widget.store,
+      shared: shared,
+    );
+    if (play != null && mounted) _openPlay(play);
+  }
 
   void _select(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -232,7 +295,11 @@ class _HomePageState extends State<HomePage> {
             label: l10n.stats,
           ),
         ],
-        action: CreateMenuButton(onLogPlay: _logPlay, onAddGame: _addGame),
+        action: CreateMenuButton(
+          onLogPlay: _logPlay,
+          onAddGame: _addGame,
+          onImportPlay: _importPlay,
+        ),
       ),
     );
   }

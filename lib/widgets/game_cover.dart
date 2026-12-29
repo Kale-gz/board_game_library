@@ -1,14 +1,49 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
+import 'package:my_boardgame_app/services/play_photo_storage.dart';
 
-/// A contained box face with original artwork, independent of network access.
-/// The caller supplies its dimensions (normally a portrait aspect ratio).
+/// Lends [GameCover] the storage that holds the box photos of the user's own
+/// games. Without it, those games show a painted cover.
+class CoverPhotoScope extends InheritedWidget {
+  const CoverPhotoScope({
+    super.key,
+    required this.storage,
+    required super.child,
+  });
+
+  final PlayPhotoStorage storage;
+
+  static PlayPhotoStorage? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CoverPhotoScope>()?.storage;
+
+  @override
+  bool updateShouldNotify(CoverPhotoScope oldWidget) =>
+      storage != oldWidget.storage;
+}
+
+/// A contained box face with original artwork, independent of network access,
+/// or the box photo of one of the user's own games. The caller supplies its
+/// dimensions (normally a portrait aspect ratio).
 class GameCover extends StatelessWidget {
-  const GameCover({super.key, required this.game});
+  const GameCover({
+    super.key,
+    required this.game,
+    this.photo,
+    this.readStoredPhoto = true,
+  });
 
   final BoardGame game;
+
+  /// The box photo, when the caller has already read it, as for an exported
+  /// image. Otherwise it is read through [CoverPhotoScope].
+  final Uint8List? photo;
+
+  /// False where a photo read later would arrive too late, as in an exported
+  /// image: without [photo], the painted cover is shown.
+  final bool readStoredPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -17,18 +52,122 @@ class GameCover extends StatelessWidget {
       child: const SizedBox.expand(),
     );
     final asset = game.publisherCoverAsset;
+    final photoId = game.coverPhotoId;
+    final storage = readStoredPhoto ? CoverPhotoScope.maybeOf(context) : null;
+    final Widget cover;
+    if (photo case final bytes?) {
+      cover = _PhotoCover(bytes: bytes, fallback: original);
+    } else if (photoId != null && storage != null) {
+      cover = _StoredPhotoCover(
+        // A new photo gets a new ID, so its bytes are read again.
+        key: ValueKey(photoId),
+        id: photoId,
+        storage: storage,
+        fallback: original,
+      );
+    } else if (asset != null) {
+      cover = Image.asset(
+        asset,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => original,
+      );
+    } else {
+      cover = original;
+    }
     return Semantics(
       image: true,
       label: game.title,
-      child: ExcludeSemantics(
-        child: asset == null
-            ? original
-            : Image.asset(
-                asset,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => original,
-              ),
+      child: ExcludeSemantics(child: cover),
+    );
+  }
+}
+
+/// A box photo shaped like the painted covers.
+class _PhotoCover extends StatelessWidget {
+  const _PhotoCover({
+    required this.bytes,
+    required this.fallback,
+    this.resize = false,
+  });
+
+  final Uint8List bytes;
+  final Widget fallback;
+
+  /// Decodes the photo at the size it is shown. Off where the caller has
+  /// already decoded it at full size, as for an exported image.
+  final bool resize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 300 / 420,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Box photos are mostly wider than the portrait cover, so the
+              // height decides how sharp the cropped photo looks.
+              final pixels = MediaQuery.devicePixelRatioOf(context);
+              final height = constraints.maxHeight * pixels;
+              return Image.memory(
+                bytes,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                cacheHeight: resize && height.isFinite && height > 0
+                    ? height.ceil()
+                    : null,
+                errorBuilder: (context, error, stackTrace) => fallback,
+              );
+            },
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Reads a box photo once; the painted cover shows until it is ready, or
+/// for good if the photo cannot be read.
+class _StoredPhotoCover extends StatefulWidget {
+  const _StoredPhotoCover({
+    super.key,
+    required this.id,
+    required this.storage,
+    required this.fallback,
+  });
+
+  final String id;
+  final PlayPhotoStorage storage;
+  final Widget fallback;
+
+  @override
+  State<_StoredPhotoCover> createState() => _StoredPhotoCoverState();
+}
+
+class _StoredPhotoCoverState extends State<_StoredPhotoCover> {
+  late final Future<Uint8List?> _photo = _read();
+
+  Future<Uint8List?> _read() async {
+    try {
+      return await widget.storage.read(widget.id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List?>(
+      future: _photo,
+      builder: (context, snapshot) => switch (snapshot.data) {
+        final bytes? => _PhotoCover(
+          bytes: bytes,
+          fallback: widget.fallback,
+          resize: true,
+        ),
+        null => widget.fallback,
+      },
     );
   }
 }
@@ -58,6 +197,40 @@ class _GameCoverPainter extends CustomPainter {
   final BoardGame game;
   static const _cream = Color(0xFFFFEED0);
   static const _gold = Color(0xFFE6B85C);
+
+  /// The user's own games take one of these, chosen by their title.
+  static const _customPalettes = [
+    _CoverPalette(
+      Color(0xFF5B2A3C),
+      Color(0xFF8E4A5E),
+      _cream,
+      Color(0xFFF0B66E),
+    ),
+    _CoverPalette(
+      Color(0xFF1F4B3F),
+      Color(0xFF3F7D66),
+      _cream,
+      Color(0xFFE9C46A),
+    ),
+    _CoverPalette(
+      Color(0xFF2B3A67),
+      Color(0xFF4F67A8),
+      _cream,
+      Color(0xFFF2A65A),
+    ),
+    _CoverPalette(
+      Color(0xFF6B3E1F),
+      Color(0xFFA3653A),
+      _cream,
+      Color(0xFFF3D27A),
+    ),
+    _CoverPalette(
+      Color(0xFF3D2C5A),
+      Color(0xFF6C4E9A),
+      _cream,
+      Color(0xFFE8B4BC),
+    ),
+  ];
 
   _CoverPalette get _palette => switch (game.id) {
     'azul' => const _CoverPalette(
@@ -162,6 +335,12 @@ class _GameCoverPainter extends CustomPainter {
       Color(0xFF365E61),
       Color(0xFFBD7848),
     ),
+    _ when game.isCustom =>
+      _customPalettes[game.title.codeUnits.fold(
+            0,
+            (hash, unit) => (hash * 31 + unit) & 0x7fffffff,
+          ) %
+          _customPalettes.length],
     _ => const _CoverPalette(
       Color(0xFF6A573A),
       Color(0xFFA6854E),
@@ -280,7 +459,11 @@ class _GameCoverPainter extends CustomPainter {
       case 'wingspan':
         _wingspan(canvas);
       default:
-        _wonders(canvas);
+        if (game.isCustom) {
+          _meeples(canvas, p);
+        } else {
+          _wonders(canvas);
+        }
     }
     canvas.restore();
     final players = game.minPlayers == game.maxPlayers
@@ -288,7 +471,11 @@ class _GameCoverPainter extends CustomPainter {
         : '${game.minPlayers}–${game.maxPlayers}';
     _text(
       canvas,
-      '${game.year}   ·   $players   ·   ${game.playMinutes} min',
+      [
+        if (game.year case final year?) '$year',
+        players,
+        '${game.playMinutes} min',
+      ].join('   ·   '),
       16,
       391,
       268,
@@ -1259,6 +1446,39 @@ class _GameCoverPainter extends CustomPainter {
     for (var i = 0; i < 7; i++) {
       _star(c, Offset(55 + i * 32.0, 231), 6, 3, 5, _gold);
     }
+  }
+
+  /// A neutral scene for the user's own games: three meeples under a
+  /// starry sky.
+  void _meeples(Canvas c, _CoverPalette p) {
+    _stars(c, p.accent, 9);
+    _rect(c, 12, 206, 276, 32, p.background.withValues(alpha: 0.55));
+    _meeple(c, 88, 210, 82, p.glow);
+    _meeple(c, 212, 210, 82, p.accent);
+    _meeple(c, 150, 214, 112, p.ink);
+  }
+
+  /// A meeple [size] tall, standing with its feet centred on ([x], [y]).
+  void _meeple(Canvas c, double x, double y, double size, Color color) {
+    const outline = [
+      (-0.34, 0.0),
+      (-0.10, 0.0),
+      (0.0, -0.20),
+      (0.10, 0.0),
+      (0.34, 0.0),
+      (0.16, -0.42),
+      (0.44, -0.50),
+      (0.44, -0.62),
+      (0.14, -0.68),
+      (-0.14, -0.68),
+      (-0.44, -0.62),
+      (-0.44, -0.50),
+      (-0.16, -0.42),
+    ];
+    _polygon(c, [
+      for (final (dx, dy) in outline) Offset(x + dx * size, y + dy * size),
+    ], color);
+    _circle(c, Offset(x, y - 0.84 * size), 0.17 * size, color);
   }
 
   void _gem(Canvas c, Offset center, double radius, Color color) {

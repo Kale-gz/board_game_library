@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/data/game_search.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/shelf_arrangement.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
+import 'package:my_boardgame_app/widgets/custom_game_dialog.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 
 /// What a game is being chosen for in [GamePickerSheet].
@@ -17,8 +17,8 @@ enum GamePickerPurpose {
 }
 
 /// Chooses a game, with search. For a new play the shelf comes first, most
-/// recently played at the top, then the rest of the catalogue. Closes with
-/// the chosen game.
+/// recently played at the top, then the rest of the games. A search can
+/// also create a new game of the user's own. Closes with the chosen game.
 class GamePickerSheet extends StatefulWidget {
   const GamePickerSheet({
     super.key,
@@ -48,7 +48,7 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
     final stats = ShelfPlayStats.of(store.plays);
     final games = [
       for (final id in store.ownedIds)
-        if (catalogueGameById(id) case final game?)
+        if (store.gameById(id) case final game?)
           if (gameMatchesSearch(game, _query)) game,
     ];
     // Most recently played first; games never played follow, A–Z.
@@ -65,15 +65,29 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
     return games;
   }
 
+  /// Creates a game called as the search, then closes with it. When adding
+  /// to the shelf, the caller puts the new game there.
+  Future<void> _create() async {
+    final navigator = Navigator.of(context);
+    final game = await showCustomGameDialog(
+      context,
+      store: widget.store,
+      initialTitle: _query,
+      offerShelf: widget.purpose == GamePickerPurpose.logPlay,
+    );
+    if (game != null && navigator.mounted) navigator.pop(game);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final store = widget.store;
     final adding = widget.purpose == GamePickerPurpose.addToShelf;
+    final query = _query.trim();
     final shelf = adding ? const <BoardGame>[] : _shelfGames();
     final others = [
-      for (final game in boardGameCatalogue)
+      for (final game in store.allGames)
         if (!store.owns(game.id) && gameMatchesSearch(game, _query)) game,
     ];
     void pick(BoardGame game) => Navigator.of(context).pop(game);
@@ -134,11 +148,24 @@ class _GamePickerSheetState extends State<GamePickerSheet> {
                       Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          adding && _query.trim().isEmpty
+                          adding && query.isEmpty
                               ? l10n.addGameAllOwned
                               : l10n.noSearchResults,
                           textAlign: TextAlign.center,
                         ),
+                      ),
+                    if (query.isNotEmpty)
+                      ListTile(
+                        onTap: _create,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                        ),
+                        leading: const SizedBox(
+                          width: 36,
+                          child: Icon(Icons.add_box_outlined),
+                        ),
+                        title: Text(l10n.customGameCreate(query)),
+                        subtitle: Text(l10n.customGameCreateHint),
                       ),
                   ],
                 ),

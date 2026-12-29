@@ -1,10 +1,35 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:my_boardgame_app/data/board_game_catalogue.dart';
+import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
+import 'package:my_boardgame_app/services/play_photo_storage_base.dart'
+    show validatePlayPhotoId;
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// What a backup file holds, read and checked by
+/// [CollectionStore.readBackup], so the user can confirm before
+/// [CollectionStore.restoreBackup] replaces their data with it.
+class CollectionBackup {
+  CollectionBackup._(this.createdAt, this._data, this._photos);
+
+  final DateTime createdAt;
+  final _CollectionData _data;
+  final Map<String, Uint8List> _photos;
+
+  int get shelfGames => _data.owned.length;
+  int get plays => _data.plays.length;
+
+  /// Zero when the backup was made without photos.
+  int get photos => _photos.length;
+
+  /// Whether the collection uses photos that the backup does not hold.
+  bool get photosLeftOut => _photos.isEmpty && _data.photoIds.isNotEmpty;
+}
 
 class CollectionStore extends ChangeNotifier {
   CollectionStore({
@@ -45,6 +70,10 @@ class CollectionStore extends ChangeNotifier {
   /// The name the user gave their library, or empty for the default name.
   String get libraryName => _data.libraryName;
 
+  /// When the user last shared a backup, or when the backup their data was
+  /// restored from was made.
+  DateTime? get lastBackupAt => _data.lastBackupAt;
+
   /// The user's own name, as they enter it among a play's players; empty
   /// until they set it.
   String get profileName => _data.profileName;
@@ -53,6 +82,21 @@ class CollectionStore extends ChangeNotifier {
   String? get avatarPhotoId =>
       _data.avatarPhotoId.isEmpty ? null : _data.avatarPhotoId;
   List<GamePlay> get plays => List.unmodifiable(_data.plays);
+
+  /// The games the user added, in the order they were added.
+  List<BoardGame> get customGames => List.unmodifiable(_data.customGames);
+
+  /// The user's own games, then the catalogue.
+  List<BoardGame> get allGames => [..._data.customGames, ...boardGameCatalogue];
+
+  /// The game with [id], from the user's own games or the catalogue; null
+  /// once it is deleted or no longer listed.
+  BoardGame? gameById(String id) {
+    for (final game in _data.customGames) {
+      if (game.id == id) return game;
+    }
+    return catalogueGameById(id);
+  }
 
   Future<void> load() async {
     if (_loaded) return;
@@ -234,6 +278,222 @@ class CollectionStore extends ChangeNotifier {
   Future<bool> setLibraryName(String name) =>
       _save((data) => data.copyWith(libraryName: name.trim()));
 
+  /// Adds or edits one of the user's own games. A new [cover] replaces the
+  /// box photo; the previous photo file is deleted once unused. New games
+  /// can go straight onto the shelf.
+  Future<bool> saveCustomGame(
+    BoardGame game, {
+    Uint8List? cover,
+    bool addToShelf = false,
+  }) {
+    if (!game.isCustom) return Future.value(false);
+    final coverId = cover == null ? null : newPlayPhotoId();
+    final saved = coverId == null ? game : game.withCoverPhoto(coverId);
+    return _save(
+      (data) {
+        final games = [...data.customGames];
+        final index = games.indexWhere((custom) => custom.id == game.id);
+        if (index == -1) {
+          games.add(saved);
+        } else {
+          games[index] = saved;
+        }
+        return data.copyWith(
+          customGames: games,
+          owned: addToShelf ? {...data.owned, game.id} : null,
+        );
+      },
+      newPhotos: {if (coverId != null && cover != null) coverId: cover},
+      removeUnusedPhotos: true,
+    );
+  }
+
+  /// Deletes one of the user's own games with everything recorded about it:
+  /// its plays and their photos, its box photo, its custom fields and its
+  /// place on the shelf.
+  Future<bool> deleteCustomGame(String id) {
+    if (!_data.customGames.any((game) => game.id == id)) {
+      return Future.value(false);
+    }
+    return _save((data) {
+      return data.copyWith(
+        customGames: [
+          for (final game in data.customGames)
+            if (game.id != id) game,
+        ],
+        plays: [
+          for (final play in data.plays)
+            if (play.gameId != id) play,
+        ],
+        owned: {
+          for (final owned in data.owned)
+            if (owned != id) owned,
+        },
+        fields: {...data.fields}..remove(id),
+      );
+    }, removeUnusedPhotos: true);
+  }
+
+  static const _backupApp = 'meeple_shelf';
+  static const _backupVersion = 1;
+
+  /// The whole collection, settings included, as a backup file: JSON with
+  /// the photos embedded, unless [includePhotos] is false.
+  Future<Uint8List> createBackup({
+    required bool includePhotos,
+    DateTime? now,
+  }) async {
+    final data = _data;
+    final photos = <String, String>{};
+    if (includePhotos) {
+      for (final id in data.photoIds) {
+        try {
+          final bytes = await photoStorage.read(id);
+          if (bytes != null) photos[id] = base64Encode(bytes);
+        } catch (error) {
+          debugPrint('Could not add a photo to the backup: $error');
+        }
+      }
+    }
+    // Encodes straight to bytes, without a second copy as one long string.
+    final bytes = JsonUtf8Encoder().convert({
+      'app': _backupApp,
+      'backupVersion': _backupVersion,
+      'createdAt': (now ?? DateTime.now()).toIso8601String(),
+      'collection': data.toJson(),
+      if (photos.isNotEmpty) 'photos': photos,
+    });
+    return bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+  }
+
+  /// Reads and checks a backup file. Throws a [FormatException] when it is
+  /// not a backup, or was made by a newer version of the app.
+  static CollectionBackup readBackup(Uint8List file) {
+    try {
+      // Decodes straight from the bytes, without a copy as one long string.
+      final json =
+          utf8.decoder.fuse(const JsonDecoder()).convert(file)
+              as Map<String, dynamic>;
+      if (json['app'] != _backupApp) {
+        throw const FormatException('Not a Meeple Shelf backup');
+      }
+      final version = json['backupVersion'];
+      if (version is! int || version > _backupVersion) {
+        throw const FormatException('Unsupported backup version');
+      }
+      final createdAt = DateTime.parse(json['createdAt'] as String);
+      final data = _CollectionData.fromJson(
+        json['collection'] as Map<String, dynamic>,
+      );
+      final used = data.photoIds;
+      used.forEach(validatePlayPhotoId);
+      if (!data.customGames.every((game) => game.isCustom)) {
+        throw const FormatException('A game of your own needs its own ID');
+      }
+      final photos = <String, Uint8List>{};
+      final saved = json['photos'] as Map<String, dynamic>? ?? const {};
+      for (final MapEntry(:key, :value) in saved.entries) {
+        validatePlayPhotoId(key);
+        // Photos the data does not use are left out.
+        if (used.contains(key)) photos[key] = base64Decode(value as String);
+      }
+      return CollectionBackup._(createdAt, data, photos);
+    } on FormatException {
+      rethrow;
+    } catch (error) {
+      throw FormatException('Unreadable backup: $error');
+    }
+  }
+
+  /// Replaces the whole collection, settings included, with [backup]. Its
+  /// photos are written first, and the photos only the replaced data used
+  /// are deleted afterwards. When saving fails, nothing changes.
+  Future<bool> restoreBackup(CollectionBackup backup) {
+    return _save(
+      (_) => backup._data.copyWith(lastBackupAt: backup.createdAt),
+      newPhotos: backup._photos,
+      // A backup of this device brings back photos it still has.
+      keepExistingPhotos: true,
+      removeUnusedPhotos: true,
+    );
+  }
+
+  /// Remembers that a backup made [at] was shared.
+  Future<bool> markBackedUp(DateTime at) =>
+      _save((data) => data.copyWith(lastBackupAt: at));
+
+  /// The game [shared] is of, on this device: the same game when it is here,
+  /// else one of the user's own games with the same title. Null when it
+  /// would be added as a new game, or is a game this version does not know.
+  BoardGame? sharedGame(SharedPlay shared) {
+    final same = gameById(shared.play.gameId);
+    if (same != null) return same;
+    final title = shared.customGame?.title.toLowerCase();
+    if (title == null) return null;
+    for (final game in _data.customGames) {
+      if (game.title.trim().toLowerCase() == title) return game;
+    }
+    return null;
+  }
+
+  /// Adds [shared] to the plays, or updates the play imported before while
+  /// keeping its notes and photos. The player at index [you] gets the user's
+  /// profile name, so the play counts as theirs. The sender's own game is
+  /// added when it is not here yet, though not to the shelf.
+  Future<bool> importSharedPlay(SharedPlay shared, {int? you}) {
+    final here = sharedGame(shared);
+    final added = here == null ? shared.customGame : null;
+    final game = here ?? added;
+    if (game == null) return Future.value(false);
+    final name = profileName;
+    final play = shared.play;
+    final participants = [
+      for (final (index, player) in play.participants.indexed)
+        index == you && name.isNotEmpty
+            ? PlayParticipant(name: name, score: player.score, won: player.won)
+            : player,
+    ];
+    return _save((data) {
+      final earlier = data.plays.where((saved) => saved.id == play.id);
+      final imported = GamePlay(
+        id: play.id,
+        gameId: game.id,
+        date: play.date,
+        playerCount: play.playerCount,
+        participants: participants,
+        photoIds: earlier.firstOrNull?.photoIds ?? const [],
+        durationMinutes: play.durationMinutes,
+        nobodyWon: play.nobodyWon,
+        notes: earlier.firstOrNull?.notes ?? '',
+      );
+      final plays = [
+        for (final saved in data.plays)
+          if (saved.id != play.id) saved,
+      ];
+      _insertByDate(plays, imported);
+      return data.copyWith(
+        plays: plays,
+        customGames: added == null ? null : [...data.customGames, added],
+      );
+    });
+  }
+
+  /// Gives the player called [from] (ignoring case and surrounding spaces)
+  /// the name [to] in every play. Renaming to a name already in use merges
+  /// the two players.
+  Future<bool> renamePlayer(String from, String to) {
+    final key = from.trim().toLowerCase();
+    final name = to.trim();
+    if (key.isEmpty || name.isEmpty) return Future.value(false);
+    return _save(
+      (data) => data.copyWith(
+        plays: [
+          for (final play in data.plays) play.withPlayerRenamed(key, name),
+        ],
+      ),
+    );
+  }
+
   Future<bool> setProfileName(String name) =>
       _save((data) => data.copyWith(profileName: name.trim()));
 
@@ -255,6 +515,7 @@ class CollectionStore extends ChangeNotifier {
   Future<bool> _save(
     _CollectionData Function(_CollectionData) update, {
     Map<String, Uint8List> newPhotos = const {},
+    bool keepExistingPhotos = false,
     bool removeUnusedPhotos = false,
   }) {
     // Calculate each change from the most recent successfully saved snapshot.
@@ -267,11 +528,14 @@ class CollectionStore extends ChangeNotifier {
       try {
         final next = update(previous);
         if (newPhotos.isNotEmpty) {
-          if (newPhotos.keys.any(previous.photoIds.contains)) {
+          final reused = newPhotos.keys.any(previous.photoIds.contains);
+          if (reused && !keepExistingPhotos) {
             throw StateError('A new photo uses an existing photo ID.');
           }
           // Photos must be on disk before the collection points to them.
           for (final entry in newPhotos.entries) {
+            // The same ID is the same photo: the file already there stays.
+            if (previous.photoIds.contains(entry.key)) continue;
             writtenPhotos.add(entry.key);
             await photoStorage.write(entry.key, entry.value);
           }
@@ -279,7 +543,10 @@ class CollectionStore extends ChangeNotifier {
         await _write(jsonEncode(next.toJson()));
         _data = next;
       } catch (error) {
-        await _deletePhotoFiles(writtenPhotos);
+        // Photos the previous data uses stay, even when they were rewritten.
+        await _deletePhotoFiles(
+          writtenPhotos.where((id) => !previous.photoIds.contains(id)),
+        );
         debugPrint('Could not save the collection: $error');
         return false;
       }
@@ -325,6 +592,8 @@ class _CollectionData {
     this.libraryName = '',
     this.profileName = '',
     this.avatarPhotoId = '',
+    this.customGames = const [],
+    this.lastBackupAt,
   });
 
   factory _CollectionData.fromJson(Map<String, dynamic> json) {
@@ -365,6 +634,15 @@ class _CollectionData {
         final String id => id,
         _ => '',
       },
+      // Optional: collections saved before the user's own games have none.
+      customGames: [
+        for (final game in json['customGames'] as List<dynamic>? ?? [])
+          BoardGame.fromJson(game as Map<String, dynamic>),
+      ],
+      lastBackupAt: switch (json['lastBackupAt']) {
+        final String value => DateTime.tryParse(value),
+        _ => null,
+      },
     );
   }
 
@@ -379,11 +657,14 @@ class _CollectionData {
 
   /// Empty without an avatar.
   final String avatarPhotoId;
+  final List<BoardGame> customGames;
+  final DateTime? lastBackupAt;
 
   /// Every photo the collection uses, so none of them is cleaned up.
   Set<String> get photoIds => {
     for (final play in plays) ...play.photoIds,
     if (avatarPhotoId.isNotEmpty) avatarPhotoId,
+    for (final game in customGames) ?game.coverPhotoId,
   };
 
   _CollectionData copyWith({
@@ -396,6 +677,8 @@ class _CollectionData {
     String? libraryName,
     String? profileName,
     String? avatarPhotoId,
+    List<BoardGame>? customGames,
+    DateTime? lastBackupAt,
   }) => _CollectionData(
     owned: owned ?? this.owned,
     plays: plays ?? this.plays,
@@ -406,6 +689,8 @@ class _CollectionData {
     libraryName: libraryName ?? this.libraryName,
     profileName: profileName ?? this.profileName,
     avatarPhotoId: avatarPhotoId ?? this.avatarPhotoId,
+    customGames: customGames ?? this.customGames,
+    lastBackupAt: lastBackupAt ?? this.lastBackupAt,
   );
 
   Map<String, Object> toJson() => {
@@ -419,5 +704,7 @@ class _CollectionData {
     'libraryName': libraryName,
     'profileName': profileName,
     'avatarPhotoId': avatarPhotoId,
+    'customGames': [for (final game in customGames) game.toJson()],
+    if (lastBackupAt case final at?) 'lastBackupAt': at.toIso8601String(),
   };
 }

@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/shelf_arrangement.dart';
@@ -122,7 +121,7 @@ class _ShelfPageState extends State<ShelfPage> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final store = widget.store;
-    final owned = [for (final id in store.ownedIds) ?catalogueGameById(id)];
+    final owned = [for (final id in store.ownedIds) ?store.gameById(id)];
     final stats = ShelfPlayStats.of(store.plays);
     final now = DateTime.now();
     final games = arrangeShelf(

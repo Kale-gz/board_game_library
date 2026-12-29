@@ -3,6 +3,7 @@ import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
+import 'package:my_boardgame_app/widgets/custom_game_dialog.dart';
 import 'package:my_boardgame_app/widgets/game_cover.dart';
 import 'package:my_boardgame_app/widgets/icon_fact.dart';
 import 'package:my_boardgame_app/widgets/play_dialog.dart';
@@ -24,6 +25,58 @@ class GameDetailPage extends StatefulWidget {
 class _GameDetailPageState extends State<GameDetailPage> {
   bool _saving = false;
 
+  /// The game as last saved: the user's own games can be edited.
+  BoardGame get _game => widget.store.gameById(widget.game.id) ?? widget.game;
+
+  Future<void> _edit() async {
+    await showCustomGameDialog(context, store: widget.store, game: _game);
+  }
+
+  /// Asks first, since the game's plays and photos go with it.
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    final game = _game;
+    final plays = widget.store.playsFor(game.id).length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.customGameDeleteQuestion(game.title)),
+        content: Text(l10n.customGameDeleteBody(plays)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.playDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving = true);
+    final deleted = await widget.store.deleteCustomGame(game.id);
+    if (!mounted) return;
+    if (!deleted) {
+      setState(() => _saving = false);
+      _showStorageError();
+      return;
+    }
+    // Something may have opened on top meanwhile; close this page, not that.
+    if (route != null && route.isCurrent) {
+      navigator.pop();
+    } else if (route != null && route.isActive) {
+      navigator.removeRoute(route);
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.customGameDeleted(game.title))),
+    );
+  }
+
   Future<void> _toggleOwned() async {
     setState(() => _saving = true);
     final saved = await widget.store.toggleOwned(widget.game.id);
@@ -41,7 +94,7 @@ class _GameDetailPageState extends State<GameDetailPage> {
   Future<void> _logPlay() async {
     await showDialog<void>(
       context: context,
-      builder: (context) => PlayDialog(game: widget.game, store: widget.store),
+      builder: (context) => PlayDialog(game: _game, store: widget.store),
     );
   }
 
@@ -49,7 +102,7 @@ class _GameDetailPageState extends State<GameDetailPage> {
     await showDialog<void>(
       context: context,
       builder: (context) => _CustomFieldDialog(
-        game: widget.game,
+        game: _game,
         store: widget.store,
         originalName: name,
       ),
@@ -71,12 +124,29 @@ class _GameDetailPageState extends State<GameDetailPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.detailTitle)),
+      appBar: AppBar(
+        title: Text(l10n.detailTitle),
+        actions: [
+          if (widget.game.isCustom) ...[
+            IconButton(
+              onPressed: _saving ? null : _edit,
+              tooltip: l10n.customGameEditTitle,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              onPressed: _saving ? null : _delete,
+              tooltip: l10n.customGameDelete,
+              icon: const Icon(Icons.delete_outline),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ],
+      ),
       body: SafeArea(
         child: AnimatedBuilder(
           animation: widget.store,
           builder: (context, _) {
-            final game = widget.game;
+            final game = _game;
             final plays = widget.store.playsFor(game.id);
             final fields = widget.store.fieldsFor(game.id);
             final owned = widget.store.owns(game.id);
@@ -94,7 +164,7 @@ class _GameDetailPageState extends State<GameDetailPage> {
                       runSpacing: 12,
                       children: [
                         FilledButton.icon(
-                          onPressed: _logPlay,
+                          onPressed: _saving ? null : _logPlay,
                           icon: const Icon(Icons.add_circle_outline),
                           label: Text(l10n.detailLogPlay),
                         ),
@@ -242,10 +312,11 @@ class _GameSummary extends StatelessWidget {
           spacing: 16,
           runSpacing: 12,
           children: [
-            IconFact(
-              icon: Icons.calendar_today_outlined,
-              text: l10n.detailPublished(game.year),
-            ),
+            if (game.year case final year?)
+              IconFact(
+                icon: Icons.calendar_today_outlined,
+                text: l10n.detailPublished(year),
+              ),
             IconFact(
               icon: Icons.people_outline,
               text: game.minPlayers == game.maxPlayers
@@ -258,8 +329,10 @@ class _GameSummary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Text(description, style: theme.textTheme.bodyLarge),
+        if (description.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(description, style: theme.textTheme.bodyLarge),
+        ],
       ],
     );
     return Card(

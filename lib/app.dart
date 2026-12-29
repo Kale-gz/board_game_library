@@ -5,6 +5,7 @@ import 'package:my_boardgame_app/pages/home_page.dart';
 import 'package:my_boardgame_app/services/analytics_service.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/widgets/app_update_listener.dart';
+import 'package:my_boardgame_app/widgets/game_cover.dart';
 
 /// The app's own strings plus the Flutter, Material and Cupertino strings for
 /// material_ui widgets. The generated AppLocalizations.localizationsDelegates
@@ -16,9 +17,12 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
 ];
 
 class MeepleShelfApp extends StatefulWidget {
-  const MeepleShelfApp({super.key, this.store});
+  const MeepleShelfApp({super.key, this.store, this.playLinks});
 
   final CollectionStore? store;
+
+  /// Links to shared plays that open the app.
+  final Stream<Uri>? playLinks;
 
   @override
   State<MeepleShelfApp> createState() => _MeepleShelfAppState();
@@ -83,6 +87,12 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
               'dark' => ThemeMode.dark,
               _ => ThemeMode.system,
             },
+            // Every page, dialog and sheet can show the box photos of the
+            // user's own games.
+            builder: (context, child) => CoverPhotoScope(
+              storage: _store.photoStorage,
+              child: child ?? const SizedBox.shrink(),
+            ),
             navigatorObservers: [
               if (_analyticsObserver != null) _analyticsObserver,
             ],
@@ -93,7 +103,9 @@ class _MeepleShelfAppState extends State<MeepleShelfApp> {
               ) =>
                 _LoadError(onRetry: _reload, onStartFresh: _startFresh),
               AsyncSnapshot(connectionState: ConnectionState.done) =>
-                AppUpdateListener(child: HomePage(store: _store)),
+                AppUpdateListener(
+                  child: HomePage(store: _store, playLinks: widget.playLinks),
+                ),
               _ => const Scaffold(
                 body: Center(child: CircularProgressIndicator()),
               ),

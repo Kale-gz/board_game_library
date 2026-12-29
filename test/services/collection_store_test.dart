@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
+import 'package:my_boardgame_app/models/shared_play.dart';
 import 'package:my_boardgame_app/models/theme_color.dart';
 import 'package:my_boardgame_app/services/collection_store.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
@@ -361,6 +364,237 @@ void main() {
     addTearDown(reopened.dispose);
     await reopened.load();
     expect(reopened.libraryName, 'Casa Rossi');
+  });
+
+  test('keeps your own games; deleting one removes its plays', () async {
+    final photos = MemoryPlayPhotoStorage();
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+      photoStorage: photos,
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await store.load();
+    final game = BoardGame.custom(
+      id: newCustomGameId(),
+      title: 'Brass',
+      minPlayers: 2,
+      maxPlayers: 4,
+      playMinutes: 120,
+    );
+    final cover = Uint8List.fromList([1, 2]);
+    expect(
+      await store.saveCustomGame(game, cover: cover, addToShelf: true),
+      isTrue,
+    );
+    final coverId = store.gameById(game.id)!.coverPhotoId!;
+    expect(await photos.read(coverId), cover);
+    expect(store.owns(game.id), isTrue);
+    expect(store.customGames.single.title, 'Brass');
+    // Catalogue games are found the same way.
+    expect(store.gameById('azul')?.title, 'Azul');
+
+    // An edit that keeps the cover keeps its file.
+    expect(
+      await store.saveCustomGame(
+        BoardGame.custom(
+          id: game.id,
+          title: 'Brass: Birmingham',
+          minPlayers: 2,
+          maxPlayers: 4,
+          playMinutes: 120,
+          coverPhotoId: coverId,
+        ),
+      ),
+      isTrue,
+    );
+    expect(await photos.read(coverId), cover);
+    final photoId = newPlayPhotoId();
+    await store.savePlay(
+      GamePlay(
+        gameId: game.id,
+        date: DateTime(2026, 12, 1),
+        photoIds: [photoId],
+      ),
+      newPhotos: {photoId: Uint8List.fromList([3])},
+    );
+    await store.savePlay(GamePlay(gameId: 'azul', date: DateTime(2026, 12, 2)));
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.gameById(game.id)?.title, 'Brass: Birmingham');
+    expect(reopened.gameById(game.id)?.coverPhotoId, coverId);
+
+    // Catalogue games are never deleted this way.
+    expect(await reopened.deleteCustomGame('azul'), isFalse);
+    expect(await reopened.deleteCustomGame(game.id), isTrue);
+    expect(reopened.gameById(game.id), isNull);
+    expect(reopened.customGames, isEmpty);
+    expect(reopened.owns(game.id), isFalse);
+    expect([for (final play in reopened.plays) play.gameId], ['azul']);
+    expect(await photos.read(coverId), isNull);
+    expect(await photos.read(photoId), isNull);
+  });
+
+  test('renames a player in every play, merging into a name', () async {
+    String? saved;
+    CollectionStore open() => CollectionStore(
+      read: () async => saved,
+      write: (value) async {
+        saved = value;
+      },
+      backup: (_) async {},
+    );
+
+    final store = open();
+    addTearDown(store.dispose);
+    await store.load();
+    final first = GamePlay(
+      gameId: 'azul',
+      date: DateTime(2026, 12, 20),
+      participants: const [
+        PlayParticipant(name: 'Ada L.', score: 40, won: true),
+        PlayParticipant(name: 'Bruno', score: 30),
+      ],
+    );
+    await store.savePlay(first);
+    await store.savePlay(
+      GamePlay(
+        gameId: 'catan',
+        date: DateTime(2026, 12, 10),
+        participants: const [PlayParticipant(name: 'ada l.')],
+      ),
+    );
+
+    expect(await store.renamePlayer(' ADA L. ', 'Ada'), isTrue);
+    final renamed = store.plays.first;
+    expect(renamed.id, first.id);
+    expect([for (final player in renamed.participants) player.name], [
+      'Ada',
+      'Bruno',
+    ]);
+    expect(renamed.participants.first.score, 40);
+    expect(renamed.participants.first.won, isTrue);
+    expect(store.plays.last.participants.single.name, 'Ada');
+    expect(await store.renamePlayer('Bruno', '  '), isFalse);
+
+    final reopened = open();
+    addTearDown(reopened.dispose);
+    await reopened.load();
+    expect(reopened.plays.last.participants.single.name, 'Ada');
+  });
+
+  group('imports a shared play', () {
+    const brass = BoardGame.custom(
+      id: 'custom-brass',
+      title: 'Brass',
+      minPlayers: 2,
+      maxPlayers: 4,
+      playMinutes: 120,
+    );
+    final shared = SharedPlay.parse(
+      SharedPlay.link(
+        GamePlay(
+          id: 'ada-play-1',
+          gameId: brass.id,
+          date: DateTime(2026, 12, 20),
+          participants: const [
+            PlayParticipant(name: 'Ada', won: true),
+            PlayParticipant(name: 'Bru', score: 74),
+          ],
+        ),
+        brass,
+      ).toString(),
+    );
+
+    Future<CollectionStore> open() async {
+      final store = CollectionStore(
+        read: () async => null,
+        write: (_) async {},
+        backup: (_) async {},
+      );
+      addTearDown(store.dispose);
+      await store.load();
+      await store.setProfileName('Bruno');
+      return store;
+    }
+
+    test('as the chosen player, adding the game once', () async {
+      final store = await open();
+      expect(store.sharedGame(shared), isNull);
+      expect(await store.importSharedPlay(shared, you: 1), isTrue);
+
+      expect(store.customGames.single.title, 'Brass');
+      expect(store.owns(brass.id), isFalse);
+      final play = store.plays.single;
+      expect(play.gameId, brass.id);
+      expect([for (final player in play.participants) player.name], [
+        'Ada',
+        'Bruno',
+      ]);
+      expect(play.participants.last.score, 74);
+
+      // The user's own note survives importing the same play again.
+      await store.savePlay(
+        GamePlay(
+          id: play.id,
+          gameId: play.gameId,
+          date: play.date,
+          participants: play.participants,
+          notes: 'Rematch on Friday',
+        ),
+      );
+      expect(await store.importSharedPlay(shared), isTrue);
+      expect(store.plays.single.notes, 'Rematch on Friday');
+      expect(store.customGames, hasLength(1));
+    });
+
+    test('into a game of your own with the same title', () async {
+      final store = await open();
+      await store.saveCustomGame(
+        BoardGame.custom(
+          id: newCustomGameId(),
+          title: 'brass',
+          minPlayers: 3,
+          maxPlayers: 4,
+          playMinutes: 90,
+        ),
+      );
+      final yours = store.customGames.single;
+      expect(store.sharedGame(shared)?.id, yours.id);
+
+      expect(await store.importSharedPlay(shared), isTrue);
+      expect(store.plays.single.gameId, yours.id);
+      expect(store.customGames, hasLength(1));
+    });
+
+    test('but not of a game this version does not know', () async {
+      final store = await open();
+      final data = base64Url.encode(
+        utf8.encode(
+          jsonEncode({
+            'v': 1,
+            'i': 'abc-1',
+            'g': 'future-game',
+            'd': '2026-12-20',
+          }),
+        ),
+      );
+      final unknown = SharedPlay.parse(
+        'meepleshelf://play?d=${data.replaceAll('=', '')}',
+      );
+
+      expect(store.sharedGame(unknown), isNull);
+      expect(await store.importSharedPlay(unknown), isFalse);
+      expect(store.plays, isEmpty);
+    });
   });
 
   test('remembers the profile name and avatar photo', () async {

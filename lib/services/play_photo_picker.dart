@@ -52,11 +52,16 @@ class PlayPhotoPicker {
 
   /// One photo for the profile avatar, small since it is shown in a circle.
   /// Null when the user cancels.
-  static Future<Uint8List?> pickAvatar() async {
+  static Future<Uint8List?> pickAvatar() => _pickOne(512);
+
+  /// One photo of a game box, used as the cover of the user's own game.
+  static Future<Uint8List?> pickCover() => _pickOne(1024);
+
+  static Future<Uint8List?> _pickOne(double maxSize) async {
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      maxWidth: 512,
-      maxHeight: 512,
+      maxWidth: maxSize,
+      maxHeight: maxSize,
       imageQuality: 85,
       requestFullMetadata: false,
     );

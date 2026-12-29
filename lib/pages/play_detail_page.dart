@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/l10n/app_localizations.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 import 'package:my_boardgame_app/models/game_play.dart';
@@ -78,8 +77,8 @@ class _PlayDetailPageState extends State<PlayDetailPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final game = catalogueGameById(widget.play.gameId);
     final store = widget.store;
+    final game = store.gameById(widget.play.gameId);
     final play = _play;
     // While this page deletes the play it keeps showing it as it closes.
     final showDeleted = _gone && !_deleting;
@@ -100,6 +99,20 @@ class _PlayDetailPageState extends State<PlayDetailPage> {
                         store: store,
                       ),
                 icon: const Icon(Icons.share_outlined),
+              ),
+              Builder(
+                builder: (context) => IconButton(
+                  tooltip: l10n.playShareLink,
+                  onPressed: _deleting
+                      ? null
+                      : () => sharePlayLink(
+                          context,
+                          game: game,
+                          play: play,
+                          origin: shareOriginOf(context),
+                        ),
+                  icon: const Icon(Icons.link),
+                ),
               ),
               IconButton(
                 tooltip: l10n.playEdit,

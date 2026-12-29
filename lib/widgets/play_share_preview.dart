@@ -39,6 +39,7 @@ class _PlaySharePreviewState extends State<PlaySharePreview> {
   final _cardKey = GlobalKey();
   final _shareButtonKey = GlobalKey();
   Uint8List? _photo;
+  Uint8List? _cover;
   bool _started = false;
   bool _loaded = false;
   bool _ready = false;
@@ -53,24 +54,20 @@ class _PlaySharePreviewState extends State<PlaySharePreview> {
     unawaited(_prepare());
   }
 
-  /// Loads the first photo, then decodes the images so the exported card is
-  /// complete. A photo that cannot be read or decoded falls back to the cover.
+  /// Loads the first photo (or, without one, the box photo of the user's own
+  /// game), then decodes the images so the exported card is complete. A
+  /// photo that cannot be read or decoded falls back to the painted cover.
   Future<void> _prepare() async {
-    Uint8List? photo;
-    final photoId = widget.play.photoIds.firstOrNull;
-    if (photoId != null) {
-      try {
-        photo = await widget.photoStorage.read(photoId);
-      } catch (error) {
-        debugPrint('Could not read the play photo: $error');
-      }
-    }
+    final photo = await _read(widget.play.photoIds.firstOrNull);
+    final cover = photo == null ? await _read(widget.game.coverPhotoId) : null;
     if (!mounted) return;
     setState(() {
       _photo = photo;
+      _cover = cover;
       _loaded = true;
     });
     var photoFailed = false;
+    var coverFailed = false;
     await Future.wait([
       precacheImage(PlayShareCard.logo, context),
       if (photo != null)
@@ -79,12 +76,29 @@ class _PlaySharePreviewState extends State<PlaySharePreview> {
           context,
           onError: (error, stackTrace) => photoFailed = true,
         ),
+      if (cover != null)
+        precacheImage(
+          MemoryImage(cover),
+          context,
+          onError: (error, stackTrace) => coverFailed = true,
+        ),
     ]);
     if (!mounted) return;
     setState(() {
       if (photoFailed) _photo = null;
+      if (coverFailed) _cover = null;
       _ready = true;
     });
+  }
+
+  Future<Uint8List?> _read(String? id) async {
+    if (id == null) return null;
+    try {
+      return await widget.photoStorage.read(id);
+    } catch (error) {
+      debugPrint('Could not read a photo for the shared image: $error');
+      return null;
+    }
   }
 
   String get _fileName {
@@ -169,6 +183,7 @@ class _PlaySharePreviewState extends State<PlaySharePreview> {
                               game: widget.game,
                               play: widget.play,
                               photo: _photo,
+                              coverPhoto: _cover,
                             ),
                           ),
                         )

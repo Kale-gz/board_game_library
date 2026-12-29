@@ -53,7 +53,7 @@
       "game": { "type": "String" }
     }
   },
-  "createMenu": "Registra una partita o aggiungi un gioco",
+  "createMenu": "Registra, aggiungi o importa",
   "addGameTitle": "Aggiungi un gioco",
   "addGameHint": "Scegli un gioco da mettere nella tua libreria.",
   "addGameAllOwned": "Tutti i giochi sono già nella tua libreria.",
@@ -87,7 +87,6 @@
   "themeColorOcean": "Oceano",
   "themeColorPlum": "Prugna",
   "themeColorSlate": "Ardesia",
-  "localData": "La tua libreria e le partite vengono salvate su questo dispositivo.",
   "loadError": "Impossibile aprire la raccolta salvata.",
   "loadErrorStartFresh": "Inizia con una raccolta vuota",
   "startFreshTitle": "Iniziare con una raccolta vuota?",
@@ -308,6 +307,153 @@
       "count": { "type": "int" }
     }
   },
+  "customGameAdd": "Aggiungi un tuo gioco",
+  "customGameCreate": "Crea “{title}”",
+  "@customGameCreate": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameCreateHint": "Aggiungilo come tuo gioco",
+  "customGameSection": "I tuoi giochi",
+  "customGameCatalogueSection": "Dal catalogo",
+  "customGameNewTitle": "Nuovo gioco",
+  "customGameEditTitle": "Modifica gioco",
+  "customGameName": "Titolo",
+  "customGameNameRequired": "Inserisci il titolo del gioco.",
+  "customGameMinPlayers": "Giocatori min.",
+  "customGameMaxPlayers": "Giocatori max.",
+  "customGamePlayersInvalid": "Usa da 1 a 99, con il massimo non inferiore al minimo.",
+  "customGameMinutes": "Durata (minuti)",
+  "customGameYear": "Anno (facoltativo)",
+  "customGameYearInvalid": "Inserisci un anno come 2021.",
+  "customGameDescription": "Descrizione (facoltativa)",
+  "customGameCover": "Foto della scatola",
+  "customGameCoverHint": "Senza foto, l’app disegna una copertina con il titolo.",
+  "customGameAddToShelf": "Mettilo nella mia libreria",
+  "customGameDuplicate": "“{title}” è già nel catalogo.",
+  "@customGameDuplicate": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameDuplicateYours": "“{title}” è già tra i tuoi giochi.",
+  "@customGameDuplicateYours": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameOpenExisting": "Aprilo",
+  "customGameDelete": "Elimina gioco",
+  "customGameDeleteQuestion": "Eliminare {title}?",
+  "@customGameDeleteQuestion": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameDeleteBody": "{count, plural, =0{Non ha partite registrate.} =1{Verrà eliminata anche la sua partita registrata.} other{Verranno eliminate anche le sue {count} partite registrate.}}",
+  "@customGameDeleteBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "customGameDeleted": "{title} eliminato",
+  "@customGameDeleted": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "backupSection": "Backup",
+  "backupNever": "Ancora nessun backup. I tuoi dati sono salvati solo su questo dispositivo.",
+  "backupLast": "Ultimo backup: {date}",
+  "@backupLast": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "backupIncludePhotos": "Includi le foto",
+  "backupIncludePhotosHint": "Disattiva per un file molto più piccolo.",
+  "backupCreate": "Crea backup",
+  "backupCreating": "Creazione del backup…",
+  "backupRestore": "Ripristina da backup",
+  "backupRestoring": "Ripristino…",
+  "backupRestoreTitle": "Ripristinare questo backup?",
+  "backupFrom": "Backup del {date}",
+  "@backupFrom": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "backupWithoutPhotos": "Le foto non sono incluse.",
+  "backupRestoreWarning": "Tutto ciò che è su questo dispositivo, impostazioni comprese, sarà sostituito dal backup. Quanto aggiunto dopo la sua creazione andrà perso.",
+  "backupRestoreConfirm": "Sostituisci e ripristina",
+  "backupRestored": "Backup ripristinato",
+  "backupInvalid": "Questo file non è un backup di Meeple Shelf, oppure è stato creato da una versione più recente dell’app.",
+  "backupError": "Impossibile creare il backup. Riprova.",
+  "statsGames": "Giochi",
+  "playersIntro": "Le persone con cui hai giocato, per numero di partite.",
+  "playersEmpty": "Aggiungi i nomi dei giocatori alle partite per vederli qui.",
+  "playerRecordSemantics": "Hai vinto {wins}, ha vinto {losses}",
+  "@playerRecordSemantics": {
+    "placeholders": {
+      "wins": { "type": "int" },
+      "losses": { "type": "int" }
+    }
+  },
+  "playerTitle": "Giocatore",
+  "playerHeadToHead": "Scontri diretti (tu–avversario)",
+  "playerTheirWinRate": "Percentuale di vittorie",
+  "playerHint": "Gli scontri diretti contano le partite giocate insieme con un risultato indicato; una vittoria condivisa non conta per nessuno. La percentuale di vittorie conta le partite con un risultato indicato.",
+  "playerRecent": "Partite recenti",
+  "playerRename": "Rinomina giocatore",
+  "playerRenameHelper": "Cambia il nome in {count, plural, =1{1 partita} other{{count} partite}}. Usa un nome esistente per unirli.",
+  "@playerRenameHelper": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "playerMergeTitle": "Unire a {name}?",
+  "@playerMergeTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "playerMergeBody": "Tutte le partite di {from} saranno elencate sotto {to}. Non si può annullare.",
+  "@playerMergeBody": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "playerRenameIsYou": "È il nome del tuo profilo: non puoi usarlo per un altro giocatore.",
+  "playerMergeShared": "{from} e {to} hanno giocato insieme, quindi non si possono unire.",
+  "@playerMergeShared": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "playerMergeConfirm": "Unisci",
+  "playerRenamed": "Nome aggiornato in tutte le partite",
+  "playerNoPlays": "Non ci sono più partite con questo giocatore.",
+  "playShareLink": "Condividi link",
+  "playLinkInvite": "Per aggiungerla a Meeple Shelf, tocca il link oppure copia questo messaggio e scegli + → Importa una partita.",
+  "playImportTitle": "Importa una partita",
+  "playImportHint": "Incolla il link condiviso da un amico, o tutto il suo messaggio.",
+  "playImportLink": "Link o messaggio",
+  "playImportPaste": "Incolla",
+  "playImportContinue": "Continua",
+  "playImportInvalid": "Nessun link di partita trovato, oppure il link è danneggiato o di una versione più recente dell’app.",
+  "playImportUnknownGame": "Questa partita è di un gioco che questa versione dell’app non conosce. Aggiorna l’app e riprova.",
+  "playImportNewGame": "Nuovo gioco: verrà aggiunto ai tuoi giochi.",
+  "playImportYourGame": "Aggiunta al tuo gioco con lo stesso titolo.",
+  "playImportAgain": "Hai già importato questa partita. Importarla di nuovo la aggiorna e conserva le tue note e foto.",
+  "playImportWhoAreYou": "Quale sei tu?",
+  "playImportWhoHint": "Quel giocatore viene salvato con il nome del tuo profilo, così la partita conta come tua.",
+  "playImportNotMe": "Nessuno",
+  "playImportNoProfile": "Aggiungi il tuo nome nel profilo per contare come tue le partite condivise.",
+  "playImportAdd": "Aggiungi alle mie partite",
+  "playImported": "Partita importata",
   "playNobodyWon": "Nessuno ha vinto",
   "playWinner": "Vincitore",
   "playWinnerToggle": "Il giocatore {index} ha vinto",

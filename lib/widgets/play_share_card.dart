@@ -27,6 +27,7 @@ class PlayShareCard extends StatelessWidget {
     required this.game,
     required this.play,
     this.photo,
+    this.coverPhoto,
   });
 
   /// Logical size; exporting at [pixelRatio] gives a 1400 × 800 px image.
@@ -48,6 +49,10 @@ class PlayShareCard extends StatelessWidget {
 
   /// The play's first photo, if it has one.
   final Uint8List? photo;
+
+  /// The box photo of the user's own game, shown instead of the painted
+  /// cover when the play has no photo.
+  final Uint8List? coverPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +129,11 @@ class PlayShareCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: GameCover(game: game),
+                      child: GameCover(
+                        game: game,
+                        photo: coverPhoto,
+                        readStoredPhoto: false,
+                      ),
                     ),
                   ),
                 ),

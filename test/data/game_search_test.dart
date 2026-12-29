@@ -12,4 +12,11 @@ void main() {
     expect(gameMatchesSearch(wonders, '  '), isTrue);
     expect(gameMatchesSearch(wonders, 'azul'), isFalse);
   });
+
+  test('finds the catalogue game with exactly that name', () {
+    expect(catalogueGameNamed('  AZUL ')?.id, 'azul');
+    // A partial name is a different game.
+    expect(catalogueGameNamed('Azu'), isNull);
+    expect(catalogueGameNamed(''), isNull);
+  });
 }

@@ -1,3 +1,4 @@
+import 'package:my_boardgame_app/data/board_game_catalogue.dart';
 import 'package:my_boardgame_app/models/board_game.dart';
 
 /// Whether [game]'s title or one of its aliases contains [query], ignoring
@@ -9,6 +10,18 @@ bool gameMatchesSearch(BoardGame game, String query) {
     game.title,
     ...game.aliases,
   ].any((name) => _normalize(name).contains(wanted));
+}
+
+/// The catalogue game called [title], or with it as an alias, ignoring case
+/// and common accents; null when there is none.
+BoardGame? catalogueGameNamed(String title) {
+  final wanted = _normalize(title.trim());
+  if (wanted.isEmpty) return null;
+  for (final game in boardGameCatalogue) {
+    final names = [game.title, ...game.aliases];
+    if (names.any((name) => _normalize(name) == wanted)) return game;
+  }
+  return null;
 }
 
 String _normalize(String text) => text

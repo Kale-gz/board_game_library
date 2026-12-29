@@ -53,7 +53,7 @@
       "game": { "type": "String" }
     }
   },
-  "createMenu": "Log a play or add a game",
+  "createMenu": "Log, add or import a play",
   "addGameTitle": "Add a game",
   "addGameHint": "Choose a game to put on your shelf.",
   "addGameAllOwned": "Every game is already on your shelf.",
@@ -98,7 +98,6 @@
   "themeColorOcean": "Ocean",
   "themeColorPlum": "Plum",
   "themeColorSlate": "Slate",
-  "localData": "Your shelf and plays are saved on this device.",
   "loadError": "Your saved collection could not be opened.",
   "loadErrorStartFresh": "Start with an empty collection",
   "startFreshTitle": "Start with an empty collection?",
@@ -360,6 +359,153 @@
       "count": { "type": "int" }
     }
   },
+  "customGameAdd": "Add your own game",
+  "customGameCreate": "Create “{title}”",
+  "@customGameCreate": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameCreateHint": "Add it as your own game",
+  "customGameSection": "Your games",
+  "customGameCatalogueSection": "From the catalogue",
+  "customGameNewTitle": "New game",
+  "customGameEditTitle": "Edit game",
+  "customGameName": "Title",
+  "customGameNameRequired": "Enter the game's title.",
+  "customGameMinPlayers": "Min. players",
+  "customGameMaxPlayers": "Max. players",
+  "customGamePlayersInvalid": "Use 1–99, with the maximum not below the minimum.",
+  "customGameMinutes": "Play time (minutes)",
+  "customGameYear": "Year (optional)",
+  "customGameYearInvalid": "Enter a year such as 2021.",
+  "customGameDescription": "Description (optional)",
+  "customGameCover": "Box photo",
+  "customGameCoverHint": "Without a photo, the app paints a cover with the title.",
+  "customGameAddToShelf": "Put it on my shelf",
+  "customGameDuplicate": "“{title}” is already in the catalogue.",
+  "@customGameDuplicate": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameDuplicateYours": "“{title}” is already one of your games.",
+  "@customGameDuplicateYours": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameOpenExisting": "Open it",
+  "customGameDelete": "Delete game",
+  "customGameDeleteQuestion": "Delete {title}?",
+  "@customGameDeleteQuestion": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "customGameDeleteBody": "{count, plural, =0{It has no recorded plays.} =1{Its recorded play will be deleted too.} other{Its {count} recorded plays will be deleted too.}}",
+  "@customGameDeleteBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "customGameDeleted": "{title} deleted",
+  "@customGameDeleted": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "backupSection": "Backup",
+  "backupNever": "No backup yet. Your data is stored only on this device.",
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "backupIncludePhotos": "Include photos",
+  "backupIncludePhotosHint": "Turn off for a much smaller file.",
+  "backupCreate": "Create backup",
+  "backupCreating": "Creating backup…",
+  "backupRestore": "Restore from backup",
+  "backupRestoring": "Restoring…",
+  "backupRestoreTitle": "Restore this backup?",
+  "backupFrom": "Backup from {date}",
+  "@backupFrom": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "backupWithoutPhotos": "Photos are not included.",
+  "backupRestoreWarning": "Everything on this device, settings included, will be replaced by the backup. Anything added since it was made will be lost.",
+  "backupRestoreConfirm": "Replace and restore",
+  "backupRestored": "Backup restored",
+  "backupInvalid": "This file isn't a Meeple Shelf backup, or it was made by a newer version of the app.",
+  "backupError": "Could not create the backup. Please try again.",
+  "statsGames": "Games",
+  "playersIntro": "Everyone you've played with, most plays first.",
+  "playersEmpty": "Add players' names to your plays to see them here.",
+  "playerRecordSemantics": "You won {wins}, they won {losses}",
+  "@playerRecordSemantics": {
+    "placeholders": {
+      "wins": { "type": "int" },
+      "losses": { "type": "int" }
+    }
+  },
+  "playerTitle": "Player",
+  "playerHeadToHead": "Head-to-head (you–them)",
+  "playerTheirWinRate": "Their win rate",
+  "playerHint": "Head-to-head counts plays you were both in with a result marked; a win you shared counts for neither. Their win rate counts plays with a result marked.",
+  "playerRecent": "Recent plays",
+  "playerRename": "Rename player",
+  "playerRenameHelper": "Changes the name in {count, plural, =1{1 play} other{{count} plays}}. Use an existing name to merge.",
+  "@playerRenameHelper": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "playerMergeTitle": "Merge with {name}?",
+  "@playerMergeTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "playerMergeBody": "All plays of {from} will be listed under {to}. This can't be undone.",
+  "@playerMergeBody": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "playerRenameIsYou": "That's your profile name. Players can't be renamed to it.",
+  "playerMergeShared": "{from} and {to} played together, so they can't be merged.",
+  "@playerMergeShared": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "playerMergeConfirm": "Merge",
+  "playerRenamed": "Name updated in all plays",
+  "playerNoPlays": "No plays with this player any more.",
+  "playShareLink": "Share link",
+  "playLinkInvite": "To add it to Meeple Shelf, tap the link, or copy this message and choose + → Import a play.",
+  "playImportTitle": "Import a play",
+  "playImportHint": "Paste the link a friend shared, or their whole message.",
+  "playImportLink": "Link or message",
+  "playImportPaste": "Paste",
+  "playImportContinue": "Continue",
+  "playImportInvalid": "No play link found, or the link is damaged or from a newer version of the app.",
+  "playImportUnknownGame": "This play is of a game this version of the app doesn't know. Update the app and try again.",
+  "playImportNewGame": "New game: it will be added to your games.",
+  "playImportYourGame": "Added to your game with the same title.",
+  "playImportAgain": "You imported this play before. Importing it again updates it and keeps your notes and photos.",
+  "playImportWhoAreYou": "Which one is you?",
+  "playImportWhoHint": "That player is saved under your profile name, so the play counts as yours.",
+  "playImportNotMe": "None of them",
+  "playImportNoProfile": "Add your name in your profile to count shared plays as yours.",
+  "playImportAdd": "Add to my plays",
+  "playImported": "Play imported",
   "playNobodyWon": "Nobody won",
   "playWinner": "Winner",
   "playWinnerToggle": "Player {index} won",
