@@ -14,7 +14,7 @@ void main() {
     legacyOutcome: legacyOutcome,
   );
 
-  test('lists winners first and the others in their entered order', () {
+  test('lists the players in the order the user put them in', () {
     final board = play(
       participants: const [
         PlayParticipant(name: 'Ada', score: 90),
@@ -25,12 +25,12 @@ void main() {
       ],
     ).leaderboard;
 
-    // Unnamed players are listed only when they won; their row index lets the
-    // app call them "Player 5".
-    expect([for (final entry in board) entry.index], [1, 4, 0, 3]);
+    // The order is the leaderboard. Unnamed players are listed only when
+    // they won; their row index lets the app call them "Player 5".
+    expect([for (final entry in board) entry.index], [0, 1, 3, 4]);
     expect(
       [for (final entry in board) entry.player.won],
-      [true, true, false, false],
+      [false, true, false, true],
     );
   });
 

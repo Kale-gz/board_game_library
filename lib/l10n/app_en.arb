@@ -542,6 +542,7 @@
       "names": { "type": "String" }
     }
   },
+  "playOrderHint": "Drag the handles to put the players in finishing order.",
   "playNobodyWon": "Nobody won",
   "playWinner": "Winner",
   "playWinnerToggle": "Player {index} won",

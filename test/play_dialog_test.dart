@@ -209,6 +209,41 @@ void main() {
     expect(find.widgetWithText(ActionChip, 'Add me'), findsNothing);
   });
 
+  testWidgets('orders the players into a leaderboard', (tester) async {
+    final store = await _openStore();
+    addTearDown(store.dispose);
+    await _pumpEditorHost(tester, store, editFirstPlay: false);
+
+    await _tap(tester, find.text('Open editor'));
+    await _tap(tester, find.widgetWithText(ActionChip, '3'));
+    for (final (number, name) in [(1, 'Ada'), (2, 'Bruno'), (3, 'Carla')]) {
+      await _enter(
+        tester,
+        find.widgetWithText(TextFormField, 'Player $number'),
+        name,
+      );
+    }
+    // Carla finished first: drag her row to the top.
+    final handle = find.byIcon(Icons.drag_indicator).at(2);
+    await tester.ensureVisible(handle);
+    await tester.pumpAndSettle();
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, -20));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, -300));
+    await tester.pump();
+    await drag.up();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Save play'));
+
+    expect(store.plays.single.participants.map((player) => player.name), [
+      'Carla',
+      'Ada',
+      'Bruno',
+    ]);
+  });
+
   testWidgets('suggests player names from earlier plays', (tester) async {
     final store = await _openStore();
     addTearDown(store.dispose);

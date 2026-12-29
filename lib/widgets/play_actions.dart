@@ -72,7 +72,7 @@ Future<void> sharePlayLink(
 }
 
 /// The message [sharePlayLink] sends: the game and date, the players with
-/// winners first, an invitation and the link.
+/// leaderboard order, an invitation and the link.
 String sharedPlayMessage(
   AppLocalizations l10n,
   String locale,

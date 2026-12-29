@@ -7,7 +7,9 @@ import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:my_boardgame_app/widgets/play_recorded_details.dart';
 
 void main() {
-  testWidgets('lists the winners first, each with a trophy', (tester) async {
+  testWidgets('lists players in order, a trophy after each winner', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -31,10 +33,16 @@ void main() {
       ),
     );
 
+    // The order the players were put in is the leaderboard.
     double top(String name) => tester.getTopLeft(find.text(name)).dy;
-    expect(top('Ada'), lessThan(top('Player 4')));
-    expect(top('Player 4'), lessThan(top('Carla')));
-    expect(top('Carla'), lessThan(top('Bruno')));
+    expect(top('Carla'), lessThan(top('Ada')));
+    expect(top('Ada'), lessThan(top('Bruno')));
+    expect(top('Bruno'), lessThan(top('Player 4')));
+    // The trophy closes the row, after the score.
+    expect(
+      tester.getTopLeft(find.byIcon(Icons.emoji_events).first).dx,
+      greaterThan(tester.getTopRight(find.text('87')).dx),
+    );
     expect(find.byIcon(Icons.emoji_events), findsNWidgets(2));
     expect(find.bySemanticsLabel('Winner'), findsNWidgets(2));
     // Scores line up without repeating a label on every row.

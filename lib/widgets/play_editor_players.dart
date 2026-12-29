@@ -53,6 +53,7 @@ class PlayEditorPlayers extends StatelessWidget {
     required this.onAddMe,
     required this.onRemove,
     required this.onToggleWinner,
+    required this.onReorder,
     required this.onCountSelected,
   });
 
@@ -70,6 +71,10 @@ class PlayEditorPlayers extends StatelessWidget {
   final VoidCallback onAddMe;
   final ValueChanged<PlayEditorParticipantDraft> onRemove;
   final ValueChanged<PlayEditorParticipantDraft> onToggleWinner;
+
+  /// Moves the row at the first index to the second: the rows' order is the
+  /// play's leaderboard.
+  final void Function(int oldIndex, int newIndex) onReorder;
   final ValueChanged<int> onCountSelected;
 
   /// Suggestions that start with [text], leaving out names used in other rows.
@@ -92,6 +97,11 @@ class PlayEditorPlayers extends StatelessWidget {
     return participants.any(
       (participant) => participant.name.text.trim().toLowerCase() == you,
     );
+  }
+
+  String _rowName(AppLocalizations l10n, int index) {
+    final name = participants[index].name.text.trim();
+    return name.isEmpty ? l10n.playPlayerNumber(index + 1) : name;
   }
 
   @override
@@ -122,18 +132,46 @@ class PlayEditorPlayers extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        for (final (index, participant) in participants.indexed)
-          Padding(
-            key: ObjectKey(participant),
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _PlayerRow(
-              participant: participant,
-              number: index + 1,
-              enabled: enabled,
-              options: (text) => _options(participant, text),
-              onRemove: () => onRemove(participant),
-              onToggleWinner: () => onToggleWinner(participant),
+        if (participants.length > 1) ...[
+          Text(
+            l10n.playOrderHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (participants.isNotEmpty)
+          ReorderableListView(
+            shrinkWrap: true,
+            // The form scrolls; the rows only move within it.
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            onReorderItem: enabled ? onReorder : (_, _) {},
+            // The row being dragged shows as a simple card, so its text
+            // fields are never built twice.
+            proxyDecorator: (child, index, animation) => Material(
+              elevation: 6,
+              borderRadius: BorderRadius.circular(12),
+              child: ListTile(
+                leading: const Icon(Icons.drag_indicator),
+                title: Text(_rowName(l10n, index)),
+              ),
             ),
+            children: [
+              for (final (index, participant) in participants.indexed)
+                Padding(
+                  key: ObjectKey(participant),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _PlayerRow(
+                    participant: participant,
+                    number: index + 1,
+                    enabled: enabled,
+                    canMove: enabled && participants.length > 1,
+                    options: (text) => _options(participant, text),
+                    onRemove: () => onRemove(participant),
+                    onToggleWinner: () => onToggleWinner(participant),
+                  ),
+                ),
+            ],
           ),
         Wrap(
           spacing: 8,
@@ -172,14 +210,18 @@ class _PlayerRow extends StatelessWidget {
     required this.participant,
     required this.number,
     required this.enabled,
+    required this.canMove,
     required this.options,
     required this.onRemove,
     required this.onToggleWinner,
   });
 
   final PlayEditorParticipantDraft participant;
+
+  /// The row's place in the leaderboard, from 1.
   final int number;
   final bool enabled;
+  final bool canMove;
   final Iterable<String> Function(String text) options;
   final VoidCallback onRemove;
   final VoidCallback onToggleWinner;
@@ -187,9 +229,26 @@ class _PlayerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Screen readers move rows with the list's own actions instead.
+        ExcludeSemantics(
+          child: ReorderableDragStartListener(
+            index: number - 1,
+            enabled: canMove,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(top: 16, end: 4),
+              child: Icon(
+                Icons.drag_indicator,
+                color: canMove
+                    ? colors.onSurfaceVariant
+                    : colors.onSurface.withValues(alpha: 0.38),
+              ),
+            ),
+          ),
+        ),
         Expanded(
           child: Autocomplete<String>(
             textEditingController: participant.name,
@@ -212,7 +271,7 @@ class _PlayerRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         SizedBox(
-          width: 96,
+          width: 80,
           child: TextFormField(
             controller: participant.score,
             enabled: enabled,

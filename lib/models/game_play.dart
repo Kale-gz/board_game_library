@@ -123,21 +123,15 @@ class GamePlay {
     );
   }
 
-  /// The players worth listing (named, scored or winners): the winners first,
-  /// then the others in the order they were entered. The highest score is
-  /// not assumed to win, since in some games the lowest does. [index] is the
+  /// The players worth listing (named, scored or winners), in the order the
+  /// user put them in: that order is the leaderboard, since scores alone
+  /// cannot rank every game (in some the lowest score wins). [index] is the
   /// player's row, which names unnamed players ("Player 2").
-  List<({int index, PlayParticipant player})> get leaderboard {
-    final listed = [
-      for (final (index, player) in participants.indexed)
-        if (player.won || player.name.isNotEmpty || player.score != null)
-          (index: index, player: player),
-    ];
-    return [
-      ...listed.where((entry) => entry.player.won),
-      ...listed.where((entry) => !entry.player.won),
-    ];
-  }
+  List<({int index, PlayParticipant player})> get leaderboard => [
+    for (final (index, player) in participants.indexed)
+      if (player.won || player.name.isNotEmpty || player.score != null)
+        (index: index, player: player),
+  ];
 
   /// The result for the player called [name] (the app's user), matched
   /// without regard to case or surrounding spaces. Once winners or

@@ -490,6 +490,7 @@
       "names": { "type": "String" }
     }
   },
+  "playOrderHint": "Trascina le maniglie per mettere i giocatori in ordine di arrivo.",
   "playNobodyWon": "Nessuno ha vinto",
   "playWinner": "Vincitore",
   "playWinnerToggle": "Il giocatore {index} ha vinto",

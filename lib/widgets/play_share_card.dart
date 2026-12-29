@@ -205,8 +205,8 @@ class PlayShareCard extends StatelessWidget {
     );
   }
 
-  /// The play's leaderboard: winners first, then the others in the order
-  /// they were entered.
+  /// The play's leaderboard: the players in the order the user put them in.
+  /// Winners stand out with a trophy.
   List<_ScoreRow> _rows(AppLocalizations l10n, NumberFormat numbers) {
     final rows = <_ScoreRow>[];
     for (final (:index, :player) in play.leaderboard) {

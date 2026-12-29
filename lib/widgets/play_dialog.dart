@@ -179,6 +179,13 @@ class _PlayDialogState extends State<PlayDialog> {
     });
   }
 
+  /// The rows' order is the play's leaderboard.
+  void _reorderParticipant(int oldIndex, int newIndex) {
+    setState(() {
+      _participants.insert(newIndex, _participants.removeAt(oldIndex));
+    });
+  }
+
   /// Winners and "nobody won" replace each other.
   void _toggleWinner(PlayEditorParticipantDraft participant) {
     setState(() {
@@ -396,6 +403,7 @@ class _PlayDialogState extends State<PlayDialog> {
         onAddMe: _addMe,
         onRemove: _removeParticipant,
         onToggleWinner: _toggleWinner,
+        onReorder: _reorderParticipant,
         onCountSelected: _selectPlayerCount,
       ),
       _SectionTitle(l10n.playSectionResult),

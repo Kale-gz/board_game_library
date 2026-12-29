@@ -16,7 +16,9 @@ import 'package:my_boardgame_app/widgets/play_share_preview.dart';
 final _azul = boardGameCatalogue.singleWhere((game) => game.id == 'azul');
 
 void main() {
-  testWidgets('lists the winners first with a trophy', (tester) async {
+  testWidgets('lists players in order with a trophy for winners', (
+    tester,
+  ) async {
     await _pumpCard(
       tester,
       GamePlay(
@@ -37,9 +39,10 @@ void main() {
     expect(find.text('87'), findsOneWidget);
     expect(find.text('74'), findsOneWidget);
     expect(find.byIcon(Icons.emoji_events), findsOneWidget);
+    // The order the players were put in is the leaderboard.
     double top(String name) => tester.getTopLeft(find.text(name)).dy;
-    expect(top('Ada'), lessThan(top('Bruno')));
     expect(top('Bruno'), lessThan(top('Carla')));
+    expect(top('Carla'), lessThan(top('Ada')));
   });
 
   testWidgets('shows a trophy only for marked winners', (tester) async {
@@ -119,15 +122,15 @@ void main() {
         date: DateTime(2026, 12, 14),
         participants: [
           for (var i = 1; i <= 20; i++)
-            PlayParticipant(name: 'Player name $i', score: i, won: i == 20),
+            PlayParticipant(name: 'Player name $i', score: i),
         ],
       ),
     );
 
-    // The winner moves up, so it is never one of the players left out.
-    expect(find.text('Player name 20'), findsOneWidget);
-    expect(find.text('Player name 12'), findsOneWidget);
-    expect(find.text('Player name 13'), findsNothing);
+    // The first players of the leaderboard fit; the last row counts the rest.
+    expect(find.text('Player name 1'), findsOneWidget);
+    expect(find.text('Player name 13'), findsOneWidget);
+    expect(find.text('Player name 14'), findsNothing);
     expect(find.text('+7 more'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

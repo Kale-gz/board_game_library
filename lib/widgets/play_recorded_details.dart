@@ -5,7 +5,8 @@ import 'package:my_boardgame_app/models/game_play.dart';
 import 'package:my_boardgame_app/services/play_photo_storage.dart';
 import 'package:my_boardgame_app/widgets/play_photo_gallery.dart';
 
-/// The players of a play, winners first with a trophy, and its photos.
+/// The players of a play in the order the user put them in (the
+/// leaderboard), a trophy after each winner, and the play's photos.
 class PlayRecordedDetails extends StatelessWidget {
   const PlayRecordedDetails({
     super.key,
@@ -43,15 +44,6 @@ class PlayRecordedDetails extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (player.won) ...[
-                      Icon(
-                        Icons.emoji_events,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                        semanticLabel: l10n.playWinner,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
                     Expanded(
                       child: Text(
                         player.name.isEmpty
@@ -72,6 +64,16 @@ class PlayRecordedDetails extends StatelessWidget {
                           textAlign: TextAlign.end,
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
+                      ),
+                    ],
+                    // Winners' trophies close their rows, after the score.
+                    if (player.won) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.emoji_events,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                        semanticLabel: l10n.playWinner,
                       ),
                     ],
                   ],
