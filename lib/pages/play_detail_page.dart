@@ -88,33 +88,18 @@ class _PlayDetailPageState extends State<PlayDetailPage> {
         actions: [
           if (!showDeleted) ...[
             if (game != null) ...[
-              // The image or a link a friend can import.
-              Builder(
-                builder: (button) => PopupMenuButton<bool>(
-                  tooltip: l10n.playShare,
-                  enabled: !_deleting,
-                  icon: const Icon(Icons.share_outlined),
-                  onSelected: (asLink) => asLink
-                      ? sharePlayLink(
-                          context,
-                          game: game,
-                          play: play,
-                          origin: shareOriginOf(button),
-                        )
-                      : sharePlay(
-                          context,
-                          game: game,
-                          play: play,
-                          store: store,
-                        ),
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: false,
-                      child: Text(l10n.playShareImage),
-                    ),
-                    PopupMenuItem(value: true, child: Text(l10n.playShareLink)),
-                  ],
-                ),
+              // The image goes with the play's link, for friends to import.
+              IconButton(
+                tooltip: l10n.playShare,
+                onPressed: _deleting
+                    ? null
+                    : () => sharePlay(
+                        context,
+                        game: game,
+                        play: play,
+                        store: store,
+                      ),
+                icon: const Icon(Icons.share_outlined),
               ),
               IconButton(
                 tooltip: l10n.playEdit,
