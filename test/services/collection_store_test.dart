@@ -422,7 +422,9 @@ void main() {
         date: DateTime(2026, 12, 1),
         photoIds: [photoId],
       ),
-      newPhotos: {photoId: Uint8List.fromList([3])},
+      newPhotos: {
+        photoId: Uint8List.fromList([3]),
+      },
     );
     await store.savePlay(GamePlay(gameId: 'azul', date: DateTime(2026, 12, 2)));
 
@@ -476,10 +478,10 @@ void main() {
     expect(await store.renamePlayer(' ADA L. ', 'Ada'), isTrue);
     final renamed = store.plays.first;
     expect(renamed.id, first.id);
-    expect([for (final player in renamed.participants) player.name], [
-      'Ada',
-      'Bruno',
-    ]);
+    expect(
+      [for (final player in renamed.participants) player.name],
+      ['Ada', 'Bruno'],
+    );
     expect(renamed.participants.first.score, 40);
     expect(renamed.participants.first.won, isTrue);
     expect(store.plays.last.participants.single.name, 'Ada');
@@ -535,10 +537,10 @@ void main() {
       expect(store.owns(brass.id), isFalse);
       final play = store.plays.single;
       expect(play.gameId, brass.id);
-      expect([for (final player in play.participants) player.name], [
-        'Ada',
-        'Bruno',
-      ]);
+      expect(
+        [for (final player in play.participants) player.name],
+        ['Ada', 'Bruno'],
+      );
       expect(play.participants.last.score, 74);
 
       // The user's own note survives importing the same play again.

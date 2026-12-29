@@ -85,7 +85,9 @@ void main() {
         date: DateTime(2025, 1, 1),
         photoIds: [oldPhoto],
       ),
-      newPhotos: {oldPhoto: Uint8List.fromList([9])},
+      newPhotos: {
+        oldPhoto: Uint8List.fromList([9]),
+      },
     );
     expect(await target.restoreBackup(contents), isTrue);
 

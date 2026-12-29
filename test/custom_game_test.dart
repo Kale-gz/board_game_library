@@ -119,9 +119,7 @@ void main() {
     expect(store.customGames.map((game) => game.title), ['Brass', 'Napkin']);
   });
 
-  testWidgets('edits and deletes your own game with its plays', (
-    tester,
-  ) async {
+  testWidgets('edits and deletes your own game with its plays', (tester) async {
     final store = await _openStore();
     final game = _brass();
     await store.saveCustomGame(game, addToShelf: true);

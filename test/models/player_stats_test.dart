@@ -77,11 +77,10 @@ void main() {
   test('without the user\'s name, lists everyone with no head-to-head', () {
     final players = PlayerStats.all(plays, '');
 
-    expect([for (final player in players) player.name], [
-      'Bruno',
-      'Ada',
-      'Carla',
-    ]);
+    expect(
+      [for (final player in players) player.name],
+      ['Bruno', 'Ada', 'Carla'],
+    );
     expect(players.first.winsAgainst, 0);
     expect(PlayerStats.of(plays, '', 'Dario'), isNull);
   });

@@ -32,21 +32,18 @@ void main() {
     expect(read.date, DateTime(2026, 12, 20));
     expect(read.durationMinutes, 45);
     expect(read.playerCount, 3);
-    expect([for (final player in read.participants) player.name], [
-      'Ada',
-      'Bruno',
-      '',
-    ]);
-    expect([for (final player in read.participants) player.score], [
-      87,
-      74.5,
-      null,
-    ]);
-    expect([for (final player in read.participants) player.won], [
-      true,
-      false,
-      false,
-    ]);
+    expect(
+      [for (final player in read.participants) player.name],
+      ['Ada', 'Bruno', ''],
+    );
+    expect(
+      [for (final player in read.participants) player.score],
+      [87, 74.5, null],
+    );
+    expect(
+      [for (final player in read.participants) player.won],
+      [true, false, false],
+    );
     // Notes and photos stay with the sender.
     expect(read.notes, isEmpty);
     expect(read.photoIds, isEmpty);
@@ -77,12 +74,10 @@ void main() {
     expect(shared.play.nobodyWon, isTrue);
     final game = shared.customGame!;
     expect(game.title, 'Brass');
-    expect([game.minPlayers, game.maxPlayers, game.playMinutes, game.year], [
-      2,
-      4,
-      120,
-      2018,
-    ]);
+    expect(
+      [game.minPlayers, game.maxPlayers, game.playMinutes, game.year],
+      [2, 4, 120, 2018],
+    );
   });
 
   test('rejects links that are missing, damaged or too new', () {

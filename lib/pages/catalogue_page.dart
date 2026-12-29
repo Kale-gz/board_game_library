@@ -168,9 +168,7 @@ class _CatalogueGrid extends StatelessWidget {
         const gap = 12.0;
         final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
         final width = constraints.maxWidth;
-        final columns = largeText && width < 400
-            ? 1
-            : (width >= 520 ? 3 : 2);
+        final columns = largeText && width < 400 ? 1 : (width >= 520 ? 3 : 2);
         final cardWidth = (width - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,

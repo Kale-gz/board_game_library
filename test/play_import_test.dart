@@ -37,9 +37,7 @@ void main() {
     expect(SharedPlay.parse(message).play.id, 'ada-play-1');
   });
 
-  testWidgets('opens a shared link and imports it as the user', (
-    tester,
-  ) async {
+  testWidgets('opens a shared link and imports it as the user', (tester) async {
     final links = StreamController<Uri>();
     addTearDown(links.close);
     final store = await _startApp(tester, links.stream);

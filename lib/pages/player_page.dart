@@ -93,9 +93,7 @@ class _PlayerPageState extends State<PlayerPage> {
     }
     if (messenger.mounted) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(saved ? l10n.playerRenamed : l10n.storageError),
-        ),
+        SnackBar(content: Text(saved ? l10n.playerRenamed : l10n.storageError)),
       );
     }
   }
