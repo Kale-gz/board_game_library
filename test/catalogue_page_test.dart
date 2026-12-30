@@ -83,14 +83,21 @@ void main() {
       );
     }
     await _pump(tester, store);
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Long'), lessThan(top('Quick')));
+    // Cards sit side by side in the grid: reading order is top to bottom,
+    // then left to right within a row.
+    bool comesBefore(String first, String second) {
+      final a = tester.getTopLeft(find.text(first));
+      final b = tester.getTopLeft(find.text(second));
+      return a.dy < b.dy || (a.dy == b.dy && a.dx < b.dx);
+    }
+
+    expect(comesBefore('Long', 'Quick'), isTrue);
 
     await tester.tap(find.byTooltip('Sort'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shortest first'));
     await tester.pumpAndSettle();
-    expect(top('Quick'), lessThan(top('Long')));
+    expect(comesBefore('Quick', 'Long'), isTrue);
   });
 
   testWidgets('keeps the search in view while scrolling', (tester) async {
