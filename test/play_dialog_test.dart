@@ -338,10 +338,8 @@ void main() {
     await _tap(tester, find.widgetWithText(ActionChip, '2'));
     await _enter(tester, find.widgetWithText(TextFormField, 'Player 1'), 'b');
     // The suggestions list, not the quick-add chips for the same people.
-    Finder suggestion(String name) => find.descendant(
-      of: find.byType(ListView),
-      matching: find.text(name),
-    );
+    Finder suggestion(String name) =>
+        find.descendant(of: find.byType(ListView), matching: find.text(name));
     expect(suggestion('Bruno'), findsOneWidget);
     expect(suggestion('Ada'), findsNothing);
     await _tap(tester, suggestion('Bruno'));
