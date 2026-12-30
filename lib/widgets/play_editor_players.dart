@@ -281,9 +281,7 @@ class _QuickAddState extends State<_QuickAdd> {
         ];
         final people = widget.people.where(missing).toList();
         final hidden = _showAll ? 0 : people.length - _QuickAdd.shortList;
-        final shown = hidden > 0
-            ? people.take(_QuickAdd.shortList)
-            : people;
+        final shown = hidden > 0 ? people.take(_QuickAdd.shortList) : people;
         final onAdd = widget.enabled ? widget.onAddPeople : null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

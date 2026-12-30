@@ -25,9 +25,5 @@ class PlayerGroup {
   PlayerGroup withMembers(List<String> members) =>
       PlayerGroup(id: id, name: name, members: members);
 
-  Map<String, Object> toJson() => {
-    'id': id,
-    'name': name,
-    'members': members,
-  };
+  Map<String, Object> toJson() => {'id': id, 'name': name, 'members': members};
 }

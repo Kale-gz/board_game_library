@@ -192,10 +192,7 @@ class _PlayerGroupDialogState extends State<PlayerGroupDialog> {
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(l10n.save),
-        ),
+        FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
       ],
     );
   }
