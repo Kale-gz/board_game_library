@@ -181,42 +181,40 @@ class _CataloguePageState extends State<CataloguePage> {
                       children: [
                         _searchField(l10n, colors),
                         const SizedBox(height: 10),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              _SortButton(
-                                sort: _sort,
-                                onChanged: (sort) =>
-                                    setState(() => _sort = sort),
+                        // Wraps rather than scrolling sideways, so every
+                        // filter stays in view as the chips grow.
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _SortButton(
+                              sort: _sort,
+                              onChanged: (sort) => setState(() => _sort = sort),
+                            ),
+                            FilterChip(
+                              avatar: const Icon(Icons.tune),
+                              label: Text(
+                                _filter.isActive
+                                    ? _filterSummary(l10n)
+                                    : l10n.catalogueFilter,
                               ),
-                              const SizedBox(width: 8),
-                              FilterChip(
-                                avatar: const Icon(Icons.tune),
-                                label: Text(
-                                  _filter.isActive
-                                      ? _filterSummary(l10n)
-                                      : l10n.catalogueFilter,
-                                ),
-                                selected: _filter.isActive,
-                                onSelected: (_) => _chooseFilter(),
-                                onDeleted: _filter.isActive
-                                    ? () => setState(
-                                        () => _filter = const ShelfFilter(),
-                                      )
-                                    : null,
-                                deleteButtonTooltipMessage:
-                                    l10n.shelfTonightClear,
-                              ),
-                              const SizedBox(width: 8),
-                              FilterChip(
-                                label: Text(l10n.catalogueNotOwned),
-                                selected: _hideOwned,
-                                onSelected: (selected) =>
-                                    setState(() => _hideOwned = selected),
-                              ),
-                            ],
-                          ),
+                              selected: _filter.isActive,
+                              onSelected: (_) => _chooseFilter(),
+                              onDeleted: _filter.isActive
+                                  ? () => setState(
+                                      () => _filter = const ShelfFilter(),
+                                    )
+                                  : null,
+                              deleteButtonTooltipMessage:
+                                  l10n.shelfTonightClear,
+                            ),
+                            FilterChip(
+                              label: Text(l10n.catalogueNotOwned),
+                              selected: _hideOwned,
+                              onSelected: (selected) =>
+                                  setState(() => _hideOwned = selected),
+                            ),
+                          ],
                         ),
                       ],
                     ),
